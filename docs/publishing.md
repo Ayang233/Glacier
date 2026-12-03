@@ -281,3 +281,22 @@ tag 由 `target_commitish = main` 自动创建，指向远端 main 的最新提�
 - 本轮重点（R24/R25）：关于页上下滑对齐 MIUIX AboutPage（背景/品牌固定、列表真实滚动、
   品牌淡出与顶栏标题由滚动进度驱动）；关闭玻璃后非玻璃顶栏按官方 `AdaptiveTopAppBar`
   把 surface 底色铺到状态栏安全区，上滑不再透出列表内容。
+
+1.8.0 发布细节：
+- 本地提交 `1890513`（31 files，含 R26 审计、`docs/verification/miuix-os4-r26/` 验收截图、
+  1.8.0 release notes、版本号 15/1.8.0）；直连 `git push` 仍不可用，
+  `tools/push_api.py` 增量推送（31 paths / 626.6 KiB），远端 main = `1890513`，
+  脚本回显 "sha 与本地一致"；
+- Release 由 `tools/release_api.py v1.8.0 1890513… docs/release-notes/1.8.0.md <apk> SHA256SUMS.txt`
+  创建：tag `v1.8.0` → `1890513`，draft=false、prerelease=false；
+  https://github.com/Ayang233/Glacier/releases/tag/v1.8.0
+- 附件：`Glacier-release.apk` 4,573,253 B（sha256 `6d03faaa…412b`，API asset digest 一致）、
+  `SHA256SUMS.txt` 86 B（sha256 `1b19cb81…ac6e`）；通过 API 下载两个附件复核 sha256 一致；
+- 签名证书未变（`CN=Glacier, OU=Release, O=Ayang, C=CN`，证书 sha256 `46b3f848…82cf4`）；
+- 覆盖升级实测：模拟器先装线上下载的 1.7.2（versionCode 14），`adb install -r` 到 1.8.0
+  （versionCode 15），同签名覆盖成功、启动无 crash，`versionName=1.8.0`；R8 后顶栏/底栏的
+  符号图标与自绘雪花 FAB 均正常渲染（没有被裁空）；
+- 本轮重点（R26）：基线升到官方 tag `v0.9.5-rc04`（Kotlin 2.5.0 / CMP 1.13.0 正式版），
+  官方删除 `miuix-icons` / `miuix-glass-icons` 合并为 `miuix-icons-symbol`，全项目 26 个图标
+  迁到可变符号；底部导航的底部留白交回组件内建 inset、关于页改官方单遍 `Layout` 消首帧跳变、
+  雪花统一为填充字形（FAB 30dp / 磁贴 18dp）；顺带修 Android 13 磁贴点击崩溃、lint 4 error 清零。
