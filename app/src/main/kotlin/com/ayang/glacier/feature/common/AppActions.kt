@@ -25,24 +25,11 @@ import com.ayang.glacier.system.FreezeOutcome
 import com.ayang.glacier.ui.LocalGlassActive
 import com.ayang.glacier.ui.LocalRootBackdrop
 import com.ayang.glacier.ui.components.PageMetrics
+import com.ayang.glacier.ui.icons.MiuixSymbols
+import com.ayang.glacier.ui.icons.SnowflakeFilledIcon
 import com.ayang.glacier.ui.rememberSheetBottomPadding
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.glass.GlassCard
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Add
-import top.yukonga.miuix.kmp.icon.glass.Copy
-import top.yukonga.miuix.kmp.icon.glass.Extract
-import top.yukonga.miuix.kmp.icon.glass.HomeOutline
-import top.yukonga.miuix.kmp.icon.glass.Info
-import top.yukonga.miuix.kmp.icon.glass.Pin
-import top.yukonga.miuix.kmp.icon.glass.Play
-import top.yukonga.miuix.kmp.icon.glass.QuietMode
-import top.yukonga.miuix.kmp.icon.glass.Remove
-import top.yukonga.miuix.kmp.icon.glass.Security
-import top.yukonga.miuix.kmp.icon.glass.Tags
-import top.yukonga.miuix.kmp.icon.glass.Timer
-import top.yukonga.miuix.kmp.icon.glass.UnlockOutline
-import top.yukonga.miuix.kmp.icon.glass.Unpin
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 /** 启动路径的耗时日志：`adb logcat -s GlacierLaunch` 可直接看"解冻 → startActivity"的真实间隔。 */
@@ -275,39 +262,39 @@ fun actionSpecOf(
 ): ActionRowSpec {
     val spec = when (action) {
         AppAction.Launch ->
-            ActionRowSpec(MiuixIcons.Glass.Play, stringResource(R.string.action_launch), onClick = { onAction(action) })
+            ActionRowSpec(MiuixSymbols.Play, stringResource(R.string.action_launch), onClick = { onAction(action) })
         AppAction.Freeze ->
-            ActionRowSpec(MiuixIcons.Glass.QuietMode, stringResource(R.string.action_freeze), onClick = { onAction(action) })
+            ActionRowSpec(SnowflakeFilledIcon, stringResource(R.string.action_freeze), onClick = { onAction(action) })
         AppAction.Unfreeze ->
-            ActionRowSpec(MiuixIcons.Glass.UnlockOutline, stringResource(R.string.action_unfreeze), onClick = { onAction(action) })
+            ActionRowSpec(MiuixSymbols.Unlock, stringResource(R.string.action_unfreeze), onClick = { onAction(action) })
         AppAction.DeferredFreeze ->
-            ActionRowSpec(MiuixIcons.Glass.Timer, stringResource(R.string.action_deferred_freeze), onClick = { onAction(action) })
+            ActionRowSpec(MiuixSymbols.Timer, stringResource(R.string.action_deferred_freeze), onClick = { onAction(action) })
         AppAction.TogglePin -> ActionRowSpec(
-            MiuixIcons.Glass.Pin,
+            MiuixSymbols.Pin,
             stringResource(if (entry.pinned) R.string.action_unpin else R.string.action_pin),
             onClick = { onAction(action) },
         )
         AppAction.ToggleWhitelist -> ActionRowSpec(
-            MiuixIcons.Glass.Security,
+            MiuixSymbols.Security,
             stringResource(if (entry.whitelisted) R.string.action_unwhitelist else R.string.action_whitelist),
             onClick = { onAction(action) },
         )
         AppAction.EditTags ->
-            ActionRowSpec(MiuixIcons.Glass.Tags, stringResource(R.string.action_edit_tags), onClick = { onAction(action) })
+            ActionRowSpec(MiuixSymbols.Tags, stringResource(R.string.action_edit_tags), onClick = { onAction(action) })
         AppAction.PinShortcut ->
-            ActionRowSpec(MiuixIcons.Glass.HomeOutline, stringResource(R.string.action_add_pin_shortcut), onClick = { onAction(action) })
+            ActionRowSpec(MiuixSymbols.Home, stringResource(R.string.action_add_pin_shortcut), onClick = { onAction(action) })
         AppAction.CopyPackageName ->
-            ActionRowSpec(MiuixIcons.Glass.Copy, stringResource(R.string.action_copy_package), onClick = { onAction(action) })
+            ActionRowSpec(MiuixSymbols.Copy, stringResource(R.string.action_copy_package), onClick = { onAction(action) })
         AppAction.AddToHome ->
-            ActionRowSpec(MiuixIcons.Glass.Add, stringResource(R.string.action_add_to_home), onClick = { onAction(action) })
+            ActionRowSpec(MiuixSymbols.Add, stringResource(R.string.action_add_to_home), onClick = { onAction(action) })
         AppAction.RemoveFromHome ->
-            ActionRowSpec(MiuixIcons.Glass.Remove, stringResource(R.string.action_remove_from_home), onClick = { onAction(action) })
+            ActionRowSpec(MiuixSymbols.Remove, stringResource(R.string.action_remove_from_home), onClick = { onAction(action) })
         AppAction.UnfreezeAndRemoveFromHome ->
-            ActionRowSpec(MiuixIcons.Glass.Unpin, stringResource(R.string.action_unfreeze_and_remove), onClick = { onAction(action) })
+            ActionRowSpec(MiuixSymbols.Unpin, stringResource(R.string.action_unfreeze_and_remove), onClick = { onAction(action) })
         AppAction.AppInfo ->
-            ActionRowSpec(MiuixIcons.Glass.Info, stringResource(R.string.action_app_info), onClick = { onAction(action) })
+            ActionRowSpec(MiuixSymbols.Info, stringResource(R.string.action_app_info), onClick = { onAction(action) })
         AppAction.ExtractApk ->
-            ActionRowSpec(MiuixIcons.Glass.Extract, stringResource(R.string.action_extract_apk), onClick = { onAction(action) })
+            ActionRowSpec(MiuixSymbols.Extract, stringResource(R.string.action_extract_apk), onClick = { onAction(action) })
     }
     return spec
 }

@@ -1,18 +1,12 @@
 package com.ayang.glacier.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.captionBar
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
@@ -33,7 +27,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -53,8 +47,8 @@ import com.ayang.glacier.feature.settings.SearchSettingsScreen
 import com.ayang.glacier.feature.settings.SettingsScreen
 import com.ayang.glacier.feature.settings.SystemSettingsScreen
 import com.ayang.glacier.feature.settings.ThemeSettingsScreen
+import com.ayang.glacier.ui.icons.MiuixSymbols
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassNavigationBar
@@ -62,10 +56,6 @@ import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.glass.GlassNavigationRail
 import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
 import top.yukonga.miuix.kmp.glass.rememberGlassNavigationRailState
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.GridView
-import top.yukonga.miuix.kmp.icon.glass.HomeOutline
-import top.yukonga.miuix.kmp.icon.glass.SettingsOutline
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.nav.core.NavCornerClipMode
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
@@ -138,9 +128,12 @@ fun GlacierShell() {
             if (tab != settled) tab = settled
         }
     }
-    // 旋转 / 分屏改变宽度后，分页器可能保留按旧页宽算出的偏移，出现"两页各露一半"。
-    val screenWidthDp = LocalConfiguration.current.screenWidthDp
-    LaunchedEffect(screenWidthDp) {
+    // 旋转 / 分屏改变**窗口**宽度后，分页器可能保留按旧页宽算出的偏移，出现"两页各露一半"。
+    // 读 `LocalWindowInfo.containerSize` 而不是 `LocalConfiguration.screenWidthDp`：
+    // 分屏 / 自由窗口下屏幕宽度不变而窗口变了，用屏幕宽会漏掉这次变化
+    // （官方宽屏断点 `isWideLayout()` 读的也是同一个来源）。
+    val containerWidth = LocalWindowInfo.current.containerSize.width
+    LaunchedEffect(containerWidth) {
         if (pagerState.currentPageOffsetFraction != 0f) pagerState.scrollToPage(tab)
     }
 
@@ -238,9 +231,9 @@ fun GlacierShell() {
     // 既不会被侧栏盖住，也不进入自己的采样源（官方 example 的 TopLayer 同款结构）。
     val topLayer = remember { TopLayerState() }
     val navItems = listOf(
-        GlassNavigationItem(MiuixIcons.Glass.HomeOutline, stringResource(R.string.nav_home)),
-        GlassNavigationItem(MiuixIcons.Glass.GridView, stringResource(R.string.nav_apps)),
-        GlassNavigationItem(MiuixIcons.Glass.SettingsOutline, stringResource(R.string.nav_settings)),
+        GlassNavigationItem(MiuixSymbols.Home, stringResource(R.string.nav_home)),
+        GlassNavigationItem(MiuixSymbols.GridView, stringResource(R.string.nav_apps)),
+        GlassNavigationItem(MiuixSymbols.Settings, stringResource(R.string.nav_settings)),
     )
 
     val onSelectTab: (Int) -> Unit = { index ->
@@ -358,11 +351,22 @@ fun GlacierShell() {
                                                     barHeight = with(density) { it.height.toDp() }
                                                 },
                                         ) {
-                                            GlacierBottomNavigation(
+                                            // 数值与让位全部照官方 `GlassPage.kt:292-337`：
+                                            // 横向 `appPageHorizontalInsets()` + 24dp 页边距，
+                                            // 底部留白交给组件自己的 `defaultWindowInsetsPadding`
+                                            // （内部按 `max(navigationBars, captionBar)` 推 20dp / 12+n / n，
+                                            // 并自带 displayCutout ∪ navigationBars 的横向让位）。
+                                            // 宿主不再手算 `max(24dp, safeBottom + 8dp)`——那是对组件内建
+                                            // inset 规则的重复实现，且漏掉了 captionBar 与横向刘海。
+                                            GlassNavigationBar(
                                                 items = navItems,
                                                 selectedIndex = tab,
                                                 onSelect = onSelectTab,
                                                 backdrop = pageBackdrop.takeIf { glassActive },
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .then(Modifier.appPageHorizontalInsets())
+                                                    .padding(horizontal = 24.dp),
                                             )
                                         }
                                     }
@@ -480,62 +484,6 @@ fun GlacierShell() {
                     },
                 )
             }
-        }
-    }
-}
-
-/**
- * 窄屏底部导航胶囊。
- *
- * 数值照官方 `example/GlassPage.kt:294-307`（R21 基线已删除旧的 20dp 顶部间距）：
- * 横向让位用官方 `appPageHorizontalInsets()`，横向 24dp 内边距、
- * 底部 `max(24dp, safeBottom + 8dp)` 由外层 layout 统一处理，
- * `defaultWindowInsetsPadding = false` 避免组件再让一次系统 inset。
- *
- * 只在一级目的地上有这一层：官方 example 的底栏属于一级页自己的 `Scaffold`，
- * 二级页（About / Licenses）里没有底栏。`visible` 参数因此**不再使用**——
- * 它的语义是 0.6 倍缩小 + 模糊退场（`GlassMotion.NAV_HIDE_SCALE`），不是"二级页不显示"。
- */
-@Composable
-private fun GlacierBottomNavigation(
-    items: List<GlassNavigationItem>,
-    selectedIndex: Int,
-    onSelect: (Int) -> Unit,
-    backdrop: Backdrop?,
-) {
-    // 只取系统底部安全区：宿主自己的底栏高度不能参与，否则会把胶囊再抬高一次。
-    // Glacier 的 AppPageInsets 不带 hostPadding（底栏在宿主 Scaffold 里单独占位），
-    // 因此 safeInsets.bottom 就是系统手势区（官方 GlassPage 用 safePadding 的同一语义）。
-    val safeBottom = rememberAppSafePadding().calculateBottomPadding()
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            // 官方写法：横向让位复用页面同一套 contentInsets（窄屏 = 刘海/横屏导航条）。
-            .then(Modifier.appPageHorizontalInsets())
-            // 官方 9c256923 已删除 top = 20.dp：底栏直接贴内容区底边，不再多占 20dp。
-            .padding(horizontal = 24.dp)
-            .layout { measurable, constraints ->
-                val bottom = maxOf(24.dp, safeBottom + 8.dp)
-                    .roundToPx()
-                    .coerceIn(0, constraints.maxHeight)
-                val placeable = measurable.measure(constraints.offset(vertical = -bottom))
-                layout(placeable.width, placeable.height + bottom) {
-                    placeable.placeRelative(0, 0)
-                }
-            },
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            GlassNavigationBar(
-                items = items,
-                selectedIndex = selectedIndex,
-                onSelect = onSelect,
-                backdrop = backdrop,
-                defaultWindowInsetsPadding = false,
-            )
         }
     }
 }

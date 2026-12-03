@@ -1,7 +1,9 @@
 package com.ayang.glacier.platform.tile
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
+import android.os.Build
 import android.graphics.drawable.Icon
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -52,14 +54,32 @@ class FreezeTileService : TileService() {
         val intent = Intent(this, com.ayang.glacier.feature.api.ApiActivity::class.java)
             .setAction(target)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        startActivityAndCollapse(
-            PendingIntent.getActivity(
-                this,
-                0,
-                intent,
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            ),
-        )
+        // API 34 起 `startActivityAndCollapse` 只接受 PendingIntent（旧 Intent 重载已废弃）；
+        // API 33（本应用 minSdk）仍只有 Intent 重载。两个分支都保留，磁贴在 33 上不会崩。
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startActivityAndCollapse(
+                PendingIntent.getActivity(
+                    this,
+                    0,
+                    intent,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                ),
+            )
+        } else {
+            collapseWithLegacyIntent(intent)
+        }
+    }
+
+    /**
+     * API 33 上唯一可用的重载（`PendingIntent` 版本从 API 34 才有）。
+     *
+     * 本应用 `minSdk = 33`，这条分支必须保留；lint 的
+     * `StartActivityAndCollapseDeprecated` 在这里是预期内的，因此就地抑制并写明原因，
+     * 而不是为了消警告把 API 33 的用户留在一个会 `NoSuchMethodError` 的调用上。
+     */
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    private fun collapseWithLegacyIntent(intent: Intent) {
+        startActivityAndCollapse(intent)
     }
 
     private fun updateTile() {

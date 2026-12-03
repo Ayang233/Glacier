@@ -27,32 +27,34 @@
 | 项 | 值 |
 |---|---|
 | MIUIX 版本 | `0.9.5`（`build-logic/src/main/kotlin/BuildConfig.kt` 的 `LIBRARY_VERSION`） |
-| 官方 tag | `v0.9.5-rc01`（tag 指向 `542463a0`，即上一轮基线） |
-| **MIUIX commit** | `e7c108ee469349dcb6ab6d81ca4c0ab9d25813bb`（**main 最新**，比 `v0.9.5-rc01` 多 10 个提交） |
-| commit 时间 | 2026-11-26 16:42:07 +0800 |
-| commit 标题 | `example: Add new icon for iOS (#499)` |
-| 官方 main 追踪 | `origin/main` = 本基线本身（R13 起按用户要求跟 main 最新） |
+| 官方 tag | **`v0.9.5-rc04`**（里程碑版本：Kotlin 2.5.0 + CMP 1.13.0 正式版） |
+| **MIUIX commit** | `02da384033196e9e26cf1e2c663634e848383c5a`（= `v0.9.5-rc04` tag 本身） |
+| commit 时间 | 2026-12-03 10:02:02 +0800 |
+| commit 标题 | `library: Remove repeated words from symbol names` |
+| 官方 main 追踪 | 基线钉在 **tag** 上（不再跟 main 漂移）；`origin/main` 已拉到 `a1add928`，仅作差距参考 |
 | 本地补丁 | 已应用（`tools/miuix-composite-build.patch`） |
-| 核对日期 | 2026-11-26（第十轮：`542463a0` → main `e7c108ee`） |
+| 核对日期 | 2026-12-03（R26：`e7c108ee` → `v0.9.5-rc04`，跨 55 个提交） |
 
-> **R21 升到 main 最新 `e7c108ee`（官方 tag `v0.9.5-rc01` 仍是 `542463a0`，即上一轮基线）。**
-> 这 10 个提交集中在 Glass：`GlassTopAppBar` 渐进模糊带重写（`BandOverhang` 32→10dp、
-> `ProgressiveBlurRadius` 80→32dp、`bottomContent` 起始比例）、`GlassBottomSheet` 的
-> `progressiveBlur` 默认改为 `false`、新增官方 `GlassScrollableTabRow`、下拉弹层非交互滚动指示器、
-> AGP 9.5.3。下一轮官方发正式 0.9.5 后回到"钉 tag"策略。
+> **R26 起恢复"钉 tag"策略。** rc04 是官方自述的里程碑版本（Kotlin 2.5.0、CMP 1.13.0 正式版、
+> 一批新编译参数），没有新问题就是 release。上一轮跟 main 是临时手段，现在有 tag 就钉 tag。
 >
-> **注意：官方在 2026-11-24 重写过 main 历史。** 上一轮基线 `44f1d315` 已不在 `origin/main` 上，
-> 因此 R11 之前"tag + N 个 main 提交"的表达不再可复算。基线只认 commit sha，不跟 `origin/main` 漂移。
+> 本轮最大的破坏性变更：官方**删除 `:miuix-icons` 与 `:miuix-glass-icons`**，
+> 合并为 `miuix-icons-symbol`（`MiuixIcons.Symbol.*`，可变字重 150–700）。
+> 所有 `MiuixIcons.Glass.*` / `MiuixIcons.extended.*` 已迁到新符号库，
+> 对照表见 `docs/audit/miuix-os4-r26-audit.md` §1.1。
+>
+> 历史注记：官方在 2026-11-24 重写过 main 历史，R11 之前"tag + N 个 main 提交"的表达不可复算；
+> 基线只认 commit sha。
 
 
 ## 3. 工具链
 
 | 项 | Glacier | 说明 |
 |---|---|---|
-| Gradle | 9.9.1（wrapper） | MIUIX 自身用 9.9.2，composite 下以 Glacier 的 wrapper 为准 |
-| Kotlin | 2.4.21 | 与 MIUIX 一致 |
+| Gradle | 9.9.3（wrapper） | 与 MIUIX rc04 一致；composite build 下以 Glacier 的 wrapper 为准 |
+| Kotlin | **2.5.0** | 与 MIUIX 一致（rc04 从 2.4.21 升上来） |
 | AGP | 9.5.3 | 与 MIUIX 一致；composite build 中两端 AGP 版本必须相同，否则依赖解析报 `AgpVersionCompatibilityRule` |
-| Compose | **BOM `2026.11.01` → androidx.compose 1.13.0** | MIUIX 0.9.5 用 Compose Multiplatform 1.13.0-rc01；BOM 必须选到同一个 1.13 线，否则会被 MIUIX 的约束悄悄抬升（旧 BOM 2025.12.01 = 1.10.0 → 1.13.0 的隐式升级） |
+| Compose | **BOM `2026.11.01` → androidx.compose 1.13.0** | MIUIX rc04 用 Compose Multiplatform **1.13.0 正式版**；Android 侧仍是 1.13 线，BOM 不用动。切到旧 BOM（1.10 线）会被 MIUIX 的约束悄悄抬升 |
 | compileSdk | 37 + `minorApiLevel = 2` | MIUIX 要求 37.2 |
 | buildTools | 37.0.0 | |
 | JDK | 21 | |
@@ -63,14 +65,17 @@
 ```
 miuix-ui            基础组件 / MiuixTheme / Scaffold / TopAppBar / TabRow / Card / TextField / ScrollBar
 miuix-preference    设置行：SwitchPreference / ArrowPreference / SliderPreference / RadioButtonPreference
-miuix-icons         扩展图标族（MiuixIcons.Back 等）
+miuix-icons-symbol  唯一的图标库：MiuixIcons.Symbol.* 可变符号（150–700 字重、585 个）
 miuix-material      GlassDefaults / GlassStyle / isRuntimeShaderSupported
 miuix-blur          Backdrop / rememberLayerBackdrop / layerBackdrop / overScrollVertical
 miuix-glass         全部官方 Glass 组件（见 §5）
-miuix-glass-icons   MiuixIcons.Glass.*（Regular 字重）
 miuix-nav           NavDisplay / NavBackStack / NavDisplayEffects / 预测性返回
 miuix-squircle      squircleClip / squircleBorder / squircleBackground
 ```
+
+**rc04 起 `miuix-icons` 与 `miuix-glass-icons` 已被官方删除**，不要再按名字去找：
+旧 `MiuixIcons.Glass.*`（玻璃描边风格）与旧 `MiuixIcons.Light/Normal/...` 命名空间都不存在了，
+全部由 `MiuixIcons.Symbol.*` 取代（`toImageVector()` / `rememberSymbolPainter()` / `Symbol()`）。
 
 `miuix-glass` 已经 `api` 传递 `blur` / `material` / `ui`，显式声明只为可读性与可追溯。
 
@@ -80,7 +85,7 @@ miuix-squircle      squircleClip / squircleBorder / squircleBackground
 |---|---|---|
 | 根容器 | `Scaffold`（透明、insets=0）+ `NavDisplay` + `HorizontalPager` | 弹层宿主在最外层 |
 | 一级页/二级页骨架 | `GlassTopAppBar` / `TopAppBar` + `Scaffold` + `Card` + `BasicComponent` | 玻璃档/非玻璃档两档都由官方组件构成；非玻璃档照官方 `AdaptiveTopAppBar`（`PageUtils.kt:297-314`）把 `surface` 底色挂在 `appPageTopBarInsets()` **外层**、`TopAppBar` 传 `Color.Transparent`，状态栏安全区才不会被滚动内容透出（R25） |
-| 底部导航 | `GlassNavigationBar` | 24dp 横向内边距 + 20dp 顶距，对齐官方 example；**装在一级目的地里**（官方 `Home()` 的 `Scaffold(bottomBar)` 同构），二级页没有底栏；不使用 `visible` |
+| 底部导航 | `GlassNavigationBar` | 24dp 横向内边距，**底部留白与横向 inset 交回组件**（`defaultWindowInsetsPadding` 用默认 `true`：`max(navigationBars, captionBar)` → 20dp / `12+n` / `n`，另有 `displayCutout ∪ navigationBars` 横向让位，`GlassNavigationBar.kt:326-352`）；**装在一级目的地里**（官方 `Home()` 的 `Scaffold(bottomBar)` 同构），二级页没有底栏；不使用 `visible`。R26 删除了宿主自算的 `max(24dp, safeBottom + 8dp)` 布局 |
 | 侧栏 | `GlassNavigationRail` + `rememberGlassNavigationRailState` | 折叠胶囊由组件自带 |
 | 页签 | `GlassSegmentedTabRow` / `GlassScrollableTabRow` / `TabRow` | 2–4 个标签走分段轨道；更多玻璃档走 R21 新增的官方横向滚动 `GlassScrollableTabRow`，非玻璃档仍用 `TabRow` |
 | 搜索 | `GlassSearchOverlay` + `rememberGlassSearchBarAlpha` + `glassSearchBarTransition` | 搜索条转玻璃、400ms 进出动画都由官方驱动 |
@@ -90,13 +95,14 @@ miuix-squircle      squircleClip / squircleBorder / squircleBackground
 | 长按菜单 | `GlassTransformPopup` + `GlassPopupItem` + `GlassPopupAnchor`（`rememberGlassPopupAnchor` / `glassPopupAnchor` / `glassPopupAnchorContent`） | **R13 接回，R14 补齐官方契约**：主页网格与应用页列表行的长按菜单都从被按的那一格/图标原地展开（官方锚点浮层），不再用底部弹层；经 `TopLayer` 提升到根部，避免被侧栏盖住 + 避免自采样。R14：面板宽度交回官方内容驱动（`GlassPopupDefaults.MinWidth 200dp` / `MaxWidth 288dp`，不再写死 `width(320/280)`）；浮层改为常驻组合（官方"退场期间仍须保留调用"），首次长按也有展开动画 |
 | 页面级浮层宿主 | `TopLayer` / `TopLayerHost`（`ui/TopLayer.kt`，官方 `example/utils/TopLayer.kt` 逐字节移植） | 官方 example 私有能力，库不导出；浮层画在录制层与玻璃侧栏之外。R14：宿主按侧栏让位宽度内缩，`GlassPopupSurface` 的"夹在宿主边界内"规则因此自动让开侧栏（官方契约："放在带 inset 内边距或侧栏偏移的面板中也能对齐"） |
 | 按钮 | `GlassIconButton` / `GlassFloatingActionButton` | 顶栏动作、返回、FAB |
+| 图标 | `MiuixIcons.Symbol.*`（唯一的官方图标来源） | rc04 起官方只有这一套可变符号。Glacier 在 `ui/icons/MiuixSymbols.kt` 把用到的 26 个符号 `by lazy` 物化成 `ImageVector`（官方 `GlassSearchOverlay.kt` 对默认图标就是同一写法），供只接受 `ImageVector` 的 API 使用；雪花官方无对应符号，用同源的填充字形 `SnowflakeFilledIcon`（菜单行 24dp / FAB 30dp） |
 | 宿主让位 | `AppPageInsets` + `LocalAppPageInsets` + `appPageHorizontalInsets()` / `appPageTopBarInsets()`（`ui/PageInsets.kt`，官方 `utils/PageUtils.kt:62-152` 的逐字节移植） | 侧栏宽度、系统安全区只作用于内容；`NavDisplay` 恒满宽，背景与模糊带不被裁断 |
 | 内容内边距 | `pageContentPadding`（官方惰性 `PaddingValues`）+ `rememberAppSafePadding()` | 组合期只建对象，`calculate*` 在布局阶段读，侧栏 morph 不触发重组 |
 | 滚动 | `VerticalScrollBar` + `rememberScrollBarAdapter`，`trackPadding = contentPadding`、`topAppBarScrollBehavior = 顶栏行为`；页面级 `Lazy*` 一律 `overscrollEffect = null` | 与官方 `MainPage.kt:359-364` 同参；弹性 overscroll 由 `pageScrollModifiers` 统一消费，列表再开一份会双份回弹（官方所有列表页都传 null） |
 | 形状 | `squircleClip` / `squircleBackground` | 应用图标、品牌图标 |
 | 多选指示 | `Checkbox`（官方 26dp，`ToggleableState`） | 列表/搜索结果行放 `endActions`（与库作者自己的 Mishka `AppProxyScreen.kt:415-441` 同构），网格选中时叠图标右上角作角标；库里**没有**"选中描边"这种语言，所以自绘的 2dp 蓝色 squircle 描边已在 R9 删除 |
 | 模糊 | `rememberLayerBackdrop` / `layerBackdrop` / `Backdrop` | 无自建模糊管线、无自建背景采样 |
-| 关于页动态背景 | `ui/effect/`（官方 example 的 `BgEffect` 组件逐字节移植）+ 品牌名 `textureBlur` | 官方 AboutPage 的双 backdrop 范式：独立背景层录 BgEffect，品牌名作为兄弟采样；R13 起信息卡用官方 `GlassCard`（不再自己 textureBlur/混色）；**R24 起上下滑结构也对齐官方 `AboutPage.kt:312-413`**：`pageScrollModifiers` 挂在 LazyColumn、正文用 `Spacer(fillParentMaxHeight())` 撑到一屏，背景/品牌区固定不动 |
+| 关于页动态背景 | `ui/effect/`（官方 example 的 `BgEffect` 组件逐字节移植）+ 品牌名 `textureBlur` | 官方 AboutPage 的双 backdrop 范式：独立背景层录 BgEffect，品牌名作为兄弟采样；R13 起信息卡用官方 `GlassCard`（不再自己 textureBlur/混色）；**R24 起上下滑结构也对齐官方 `AboutPage.kt:312-413`**：`pageScrollModifiers` 挂在 LazyColumn、正文用 `Spacer(fillParentMaxHeight())` 撑到一屏，背景/品牌区固定不动；**R26 起高度测量改为官方单遍 `Layout`**（`AboutPage.kt:423-436`：先量头图再量列表，占位 item 在测量期读真实高度，删掉自造的 300dp 首帧兜底 + `onSizeChanged` 回填） |
 | 主题 | `MiuixTheme` + `ThemeController` | 固定浅/深色板，见 §7 |
 | 动效 | `scrollEndHaptic` / `overScrollVertical` / `PagerNavigationSpringSpec` / `springAnimateToPage` / `GlassMotion.*` / 弹层 `DialogMotion.Glass` | 官方原语组合；按压反馈全部走组件的内建实现（玻璃档 `GlassIconButton` 的 `buttonPressedOverlay` + `PressedContentAlpha`，非玻璃档 `IconButton` 的 `MiuixIndication`），弹层进出动画自基线 `44f1d315` 起由 `DialogMotion` 统一 |
 | 顶栏动作区 | 单态 `Row(spacedBy(8.dp))` + `TopBarAction`（官方 `example/GlassPage.kt:363` 的间距） | R10 追加：多选不再换成一排批量按钮，`AnimatedTopBarActions` 组件已从 `PageFrame.kt` 删除；批量动作的出口收敛到 FAB |
@@ -117,6 +123,7 @@ miuix-squircle      squircleClip / squircleBorder / squircleBackground
 | `ui/components/PageFrame.kt`（PageFrame / PageTopBar / TopBarAction / GroupCard / EmptyState / pageContentPadding / pageScrollModifiers） | 页面骨架组合 + 官方 `pageContentPadding` / `pageScrollModifiers` 的同参落地；标题只用官方 `title` / `subtitle` 两行，不再有任何字号缩放或顶栏级动画容器 | 否（官方只有 `example/GlassPage.kt` 与 `PageUtils.kt`） |
 | `PageMetrics` | 尺寸常量：横向留白直接引用官方 `GlassTopAppBarDefaults.HorizontalPadding`，其余取自官方 example 或 `CardDefaults` | 否 |
 | `ui/GlassEnvironment.kt` 的 `Local*` | 宿主职责：玻璃开关、根录制层、底栏实测高度、标题透明度、标题避让 | 否（官方 example 同款做法） |
+| `ui/icons/MiuixSymbols.kt` | 26 个官方符号的惰性 `ImageVector` 快照（`by lazy { MiuixIcons.Symbol.X.toImageVector() }`），给只接受 `ImageVector` 的 API（`GlassNavigationItem` / `GlassPopupItem` / `GlassSearchOverlay`）用 | 是（官方符号库），只是按官方 `GlassSearchOverlay` 的 `by lazy` 写法集中一处；**不含任何自绘路径** |
 | `ui/GlacierShell.kt` | 一级/二级页路由 + 三态导航（底栏/折叠胶囊/展开侧栏）；底栏在一级目的地 `entry<Route.Main>` 内部（官方结构），采样页内录制层 | 否 |
 | `platform/AppIcons.kt` | 应用图标加载（图标包 / 自适应图标不套遮罩 / LRU） | 否，属业务能力 |
 | `data/` `domain/` `system/` `platform/auto/` | 冻结业务本体 | 否 |
@@ -133,7 +140,8 @@ miuix-squircle      squircleClip / squircleBorder / squircleBackground
 | 主页大标题 | 恒为应用名，多选进度写在副标题 | 之前用"换大标题 + 0.83 字号补偿 + 整条顶栏 `AnimatedContent`"表达「已选 N 个」，属自造排版层（`title1` 被临时缩成 26.5sp）；R11 删除，回到官方 `title` + `subtitle` 两行 |
 | 预测性返回开关 | **R22 回归官方系统级开关**：manifest `enableOnBackInvokedCallback` 常开，`GlacierApplication.onCreate` 把进程内 `ApplicationInfo` 标志设为偏好值（`HiddenApiBypass + 反射`，API 34+）。**R23 起切换后不重建，提示重启应用生效** | R21 只切 `predictivePop` 转场，系统标志仍为 true：真机录屏逐帧确认，关闭预览后在一级页做返回手势，系统仍会画自己的预测性返回窗口预览（整页一帧左移，`CoreBackPreview` 的 `mIsAnimationCallback` 仍为 true），这就是「关掉后手势返回还闪一下」。自造 `NoPredictiveBackTransition` 还会和共享 depth 驱动各算一套进度，手势起止时多一帧错位。R22 删除该文件，页面转场永远用官方 `NavTransitions.MiuixDefault`；关闭时系统不再下发跟手进度，返回走 `OnBackPressedDispatcher`，pop 动画照常。R22 最初用 `recreateWithoutTransition()` 立即生效，但 R23 录屏确认 `recreate()` 会露出整窗 `windowBackground` 空白帧（约 67ms），因此改为只写偏好 + toast「重启应用后生效」 |
 | 主页隐藏应用名称 | Glacier 自实现（R16）。MIUIX **没有**相关官方 API：库没有桌面/图标网格组件，文档也没有隐藏名称的能力 | 实现时保留标签节点只做 `alpha(0)`，标签仍量出同样行高，行距（16dp）/图文间距（6dp）/列宽公式还是原 MIUIX token；可访问名移到整格 `contentDescription`，读屏不受影响 |
-| 品牌图标 | 自绘（R16）。MIUIX 图标库搜不到雪花图标 | 6 条臂用同一半径/角度生成，完全对称；主体 0.90 缩放；黑主体白底，`ic_launcher_foreground` / `ic_brand_mark` / `ic_tile_frozen` 同源重画 |
+| 品牌图标 | 自绘（R16），R26 起改为**填充字形**。rc04 的 `miuix-icons-symbol` 全量 581 个符号复核过：**没有**雪花/冻结语义（`FreezePanes` 是表格冻结窗格、`QuietMode` 是勿扰、`NotSusceptibleToCold` 是温度耐受），按形状做的六重对称扫描也没有 | `ui/icons/SnowflakeFilledIcon.kt` 是唯一来源：15 段骨架（3 主轴 + 12 分枝，六向对称）按「跑道形」闭合轮廓（两端半圆）生成、统一顺时针绕向靠 `NonZero` 并集成实心字形；笔画 1.7dp、外沿 19.4dp（官方 weight 330 实测 1.5–1.6dp / 光学尺寸 16–19dp，斜线做 1.7dp 补偿）。`ic_launcher_foreground`（48.6/108）、`ic_brand_mark`（48.6/72）、`ic_tile_frozen`（18/24）由同一份几何按各自比例生成；FAB 用 30dp 盒（字形 24.2dp，占 56dp 按钮 43%） |
+| FAB 进出动画 | 官方 example 对 FAB 是 `if (show)` 硬切（`AppContent.kt:873`），Glacier 用官方 `CapturedAnimatedVisibility` + `GlassMotion.barExpand/scaleIn` 做淡入缩放 | 只是用官方曲线组合可见性，不重实现组件；位置由 Scaffold 计算 |
 | 锚点浮层（`GlassPopup` / `GlassTransformPopup`） | **R13 已接回并实测通过，R14 补齐宽度/动画/侧栏让位**：主页网格与应用页列表行的长按菜单都从被按的那一格/图标原地展开；经 `TopLayer` 提升到根部 | R12 的 RenderThread 递归崩溃只在软件渲染（SwiftShader）下出现；本轮模拟器接入宿主 GPU（AMD Radeon，GLES 3.1 硬件 RenderEffect）后正常。上游 beta04→main 的关闭回弹修复也一并生效。详见 `docs/audit/miuix-os4-r13-audit.md`、`docs/audit/miuix-os4-r14-audit.md` |
 | 弹出菜单行数上限 | 标题 + 分割线 + 6 行后，其余行在弹层内滚动 | 上游 `GlassPopupColumn` 的固有尺寸探测只采样前 8 个子项（`POPUP_PROBE_COUNT = 8`），超过 6 行时面板高度按 6 行算。主页 10 行菜单实测可滚动到「从主页移除」，文案完整；不通过改库绕过 |
 | 弹层首次组合时机 | 浮层常驻组合，开合只由 `show` 控制；用列表第一项预热菜单内容 | 官方文档明确要求"关闭时仍须保留组件调用，直到离场动画完成；不要使用 `if (show)` 包裹调用"，否则首次长按 `updateTransition` 初始值就是 `true`，展开动画不播（R14 修复）。同时上游 `GlassPopupSurface` 的固有尺寸缓存会记住"空菜单"首帧量到的极小尺寸，所以先用列表首项预热完整菜单，等真正长按时同帧替换成被按条目 |
@@ -159,8 +167,8 @@ tools/miuix-baseline.sh status
 #    重点看：@Deprecated 新增、公开签名变化、默认值变化、Compose/Kotlin 版本要求
 
 # 4. 切到目标 tag / commit（会顺带打本地补丁）
-#    R13 基线：main 最新 commit（当前 542463a0）；官方发新 tag 后改回钉 tag
-tools/miuix-baseline.sh pin 542463a0
+#    R26 起回到"钉 tag"：当前 v0.9.5-rc04（02da3840）
+tools/miuix-baseline.sh pin v0.9.5-rc04
 
 # 5. 先让 MIUIX 自己编过，再编 app
 ./gradlew :app:assembleDebug
@@ -178,7 +186,18 @@ tools/miuix-baseline.sh verify
 
 **不要**只改版本号；**不要**为了截图一致恢复已被官方淘汰的自造实现。
 
-> **R13 升级时踩到的两个上游行为**（后续升级先看这里）：
+> **R26 升级时踩到的上游行为**（下次升级先看这里）：
+> 1. 官方**删除** `:miuix-icons` 与 `:miuix-glass-icons` 两个模块，合并成 `:miuix-icons-symbol`。
+>    `libs.versions.toml` 里对应的两条依赖必须换成 `miuix-icons-symbol`，否则 `settings.gradle.kts`
+>    的 `includeBuild` 解析不到模块。图标 API 变了：`MiuixIcons.Glass.X` → `MiuixIcons.Symbol.X.toImageVector()`
+>    （或 `rememberSymbolPainter` / `Symbol()`）。`toImageVector()` **不缓存**，不要写在组合体里。
+> 2. 命名空间合并后出现数字后缀（`Close1/2/3`、`Remove1/2`、`Security1/2`、`Sort1/2`）。
+>    旧的无编号名一律对应 `…1`（依据：旧 `extended` 集里 `Close` 与 `Close2` 并存）。
+> 3. Compose 1.13 的 lint 新增 `LocalContextGetResourceValueCall`：组合作用域里
+>    `LocalContext.current.getString(...)` 会报 error，改用 `LocalResources.current` 或在组合期取好文案。
+
+> **R13 升级时踩到的两个上游行为**（仍然成立，后续升级先看这里）：
+>
 > 1. `GlassBottomSheet` 的 content 槽从 `() -> Unit` 变成 `(PaddingValues) -> Unit`，标题栏变成覆盖式
 >    （`progressiveBlur` 默认 true）。所有内容必须用实测标题高度做 `contentPadding.top`，否则首屏会压到标题下面。
 > 2. `GlassPopupColumn` 的固有尺寸只探测前 8 个子项（`POPUP_PROBE_COUNT`），且 `GlassPopupSurface`
@@ -232,8 +251,9 @@ adb install -r app/build/outputs/apk/debug/Glacier-debug.apk
 | 2026-11-25（同基线） | — | — | 锚点浮层按官方契约收尾（R14）：① 面板宽度从写死的 `width(320/280.dp)` 交回官方内容驱动（`MinWidth 200dp` / `MaxWidth 288dp`），不再被强行顶到 MaxWidth；② 浮层改为**常驻组合**（官方"退场期间仍须保留调用"），首次长按也有展开动画；用列表首项预热菜单内容，避开上游固有尺寸缓存对"空菜单首帧"的记忆；③ 横屏展开侧栏时 `TopLayerHost` 按侧栏让位宽度内缩，`GlassPopupSurface` 的宿主边界夹紧规则自动让开侧栏；④ 设置项文案「禁用」改「停用」，并调换「主页标签字号」/「合成自适应图标」顺序。详见 `docs/audit/miuix-os4-r14-audit.md` |
 | 2026-11-25（同基线） | — | — | 底部弹层避开屏幕大 R 角 / 隐藏手势提示线（R15）：新增 `rememberSheetBottomPadding()`（`ui/PageInsets.kt`），底部留白 = `max(安全区底部, mandatorySystemGestures 底部, getRoundedCorner()) + 分节间距`；替换 6 个 `GlassBottomSheet` 调用点（主页标签分组/标签管理/延时冻结、应用页排序/筛选、API 应用操作单）。`getRoundedCorner()` 是官方唯一提供的圆角原语，库内只有对话框拿它推同心圆，`GlassBottomSheet` 的底部安全区按官方契约交给调用方；隐藏手势提示线时 `navigationBars` 为 0，旧写法底部只剩 12dp。模拟器实测排序/筛选弹层底部留白 36dp → 44dp。详见 `docs/audit/miuix-os4-r15-audit.md` |
 | 2026-11-25（同基线） | — | — | 设置顺序回退 + 预测性返回开关 + 对称雪花图标 + 隐藏应用名称（R16）：① 外观组回到「合成自适应图标 → 主页标签字号」；② 按官方 example 的做法（`HiddenApiBypass` 豁免 + 反射 `ApplicationInfo.setEnableOnBackInvokedCallback` + `recreateWithoutTransition`）加「预测性返回动画」开关，关闭只去掉系统跟手预览，`NavDisplay` 的 pop 转场照常；③ MIUIX 图标库无雪花，重绘对称雪花（6 臂同参数生成、主体 0.90 缩放、黑主体白底），同步 `ic_brand_mark` / `ic_tile_frozen`；④ MIUIX 无「隐藏应用名称」官方 API（库无桌面网格组件），Glacier 自己实现时**保留标签节点只做透明**，行距/图文间距仍是原 MIUIX token，图标不位移。详见 `docs/audit/miuix-os4-r16-audit.md` |
-| 2026-11-25（同基线） | — | — | 冻结按钮雪花 + 设置页分级（R17）：① 主页 FAB 从 `MiuixIcons.Glass.QuietMode` 换成自绘 `SnowflakeIcon`（MIUIX 无雪花图标，24dp ImageVector，3 主轴 + 6 臂对称分叉）；② 设置首页去掉全部 `SmallTitle`，只保留通用两项 + 主题设置/搜索/自动化/系统四个 `ArrowPreference` 入口 + 关于；外观全部设置项（含上轮加的预测性返回动画）移到「主题设置」二级页，四个二级页统一走 `SettingsSubPage()`（官方 `expandable = false` + `BackNavigationAction`）；新增 4 个 `Route` 与 `NavDisplay` entry（`swipeDismiss = backSwipe`）。详见 `docs/audit/miuix-os4-r17-audit.md` |
+| 2026-11-25（同基线） | — | — | 冻结按钮雪花 + 设置页分级（R17）：① 主页 FAB 从 `MiuixIcons.Glass.QuietMode` 换成自绘 `SnowflakeIcon`（MIUIX 无雪花图标，24dp ImageVector，3 主轴 + 6 臂对称分叉；**R26 起该描边版已由填充版 `SnowflakeFilledIcon` 取代并删除**）；② 设置首页去掉全部 `SmallTitle`，只保留通用两项 + 主题设置/搜索/自动化/系统四个 `ArrowPreference` 入口 + 关于；外观全部设置项（含上轮加的预测性返回动画）移到「主题设置」二级页，四个二级页统一走 `SettingsSubPage()`（官方 `expandable = false` + `BackNavigationAction`）；新增 4 个 `Route` 与 `NavDisplay` entry（`swipeDismiss = backSwipe`）。详见 `docs/audit/miuix-os4-r17-audit.md` |
 | 2026-11-25（同基线） | — | — | 冷启动首帧显示主页应用（R18）：`GlacierRepository.primeSnapshot()` 在 `Application.onCreate` 同步用磁盘上的主页列表填快照（只读 apps/tags + 几项 PackageManager 信息，不查冻结态、不枚举全部应用），随后后台 `refresh()` 补全全部应用与冻结态（与 Activity 的 refresh 经 `refreshLock` 串行）。主页不再先闪一帧「0 个应用」空状态。详见 `docs/audit/miuix-os4-r18-audit.md` |
 | 2026-11-25（同基线） | — | — | 冻结状态跟首帧一起到位（R19）：`primeSnapshot()` 改用 `FreezeController.isFrozen(info: ApplicationInfo)` 直接读刚拿到的 `ApplicationInfo` 位算冻结态（不再写死 `false`、也不额外查 `PackageManager`），首位快照即带正确冻结态；`refresh()` 拆成 `publishHome()`（只读主页包，实测 1~2ms）+ `refreshSnapshot()`（全量），主页任何一次刷新都毫秒级先到位；全量刷新复用枚举到的 `ApplicationInfo`（`entryFor(info)`），252 个包 593ms → 480ms。详见 `docs/audit/miuix-os4-r19-audit.md` |
 | 2026-11-25（同基线） | — | — | 预测性返回开关不闪 + dependent-option 官方动画（R20）：① `recreate()` 后新窗口首帧常拿不到 `WindowInsets`，整页按「没有状态栏」排一帧再跳回（真机录屏实测位移恒为一个状态栏高度 144px）。官方 MIUIX 的 recreate 机制保留，在 `MainActivity` 加 `RecreatedInsetsGate`：重建时内容照常组合（返回栈/key 不变），只把首帧绘制 alpha 压 0，等 `systemBars` inset 下发再显示（最多 3 帧兜底，底色与 `windowBackground` 同色）；组合结构两条路径必须一致，否则 `rememberSaveable` key 变化会让 NavDisplay 返回栈掉回首页。② dependent-option 行（图标包 / 主页标签字号 / 自动冻结子项）改用官方 `CapturedAnimatedVisibility(enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically())`（同 `ThemeSettingsPage.kt:247-251`），不再用默认参数导致「淡出后高度硬跳」。详见 `docs/audit/miuix-os4-r20-audit.md` |
 | 2026-11-26 | `542463a0`（main，`v0.9.5-rc01`） | `e7c108ee`（**main 最新**，rc01 + 10） | 升级最新基线（R21）：`GlassTopAppBar` 渐进模糊带重写（默认 `BandOverhang` 32→10dp、`ProgressiveBlurRadius` 80→32dp、`bottomContent` 起始比例自动计算）、`GlassBottomSheet` 的 `progressiveBlur` 默认 `false`（标题栏不再覆盖正文，`content` 的 `PaddingValues` 为 0）、新增官方 `GlassScrollableTabRow`、下拉弹层滚动指示器、AGP 9.5.3。Glacier 侧：主页标签 >4 个的玻璃档从普通 `TabRow` 换成官方 `GlassScrollableTabRow`；AGP 同步 9.5.3。详见 `docs/audit/miuix-os4-r21-audit.md` |
+| 2026-12-03 | `e7c108ee`（main，rc01 + 10） | **`02da3840`（tag `v0.9.5-rc04`）** | 里程碑版本，跨 55 个提交（R26）：Kotlin **2.5.0**、CMP **1.13.0 正式版**、Gradle 9.9.3；**删除 `miuix-icons` / `miuix-glass-icons`，合并为 `miuix-icons-symbol`**（`MiuixIcons.Symbol.*` 可变符号 585 个）；Glass 着色器采样边界/渐进模糊过渡/离屏 tile 剔除/MTK 恢复重建、`GlassIconButton` 按压反馈恢复、浮层夹安全区 + 锚点 `pivotY` 对齐、主题化按压 alpha（浅 20/255、深 36/255）。Glacier 侧：全部图标迁到 `MiuixIcons.Symbol.*`（新增 `ui/icons/MiuixSymbols.kt`）；底部导航删掉自算的 `max(24dp, safeBottom+8dp)` 交回组件内建 inset；关于页改官方单遍 `Layout` 测量；弹层 `gap` 改官方 0dp；窗口底色校准到官方 `surface`；搜索换词回顶。详见 `docs/audit/miuix-os4-r26-audit.md` |

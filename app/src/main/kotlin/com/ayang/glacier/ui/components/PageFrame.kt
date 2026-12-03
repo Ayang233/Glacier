@@ -1,12 +1,10 @@
 package com.ayang.glacier.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -38,6 +36,7 @@ import com.ayang.glacier.ui.LocalShellBottomBarHeight
 import com.ayang.glacier.ui.LocalTopBarObstructionStart
 import com.ayang.glacier.ui.LocalTopBarTitleAlpha
 import com.ayang.glacier.ui.appPageTopBarInsets
+import com.ayang.glacier.ui.icons.MiuixSymbols
 import com.ayang.glacier.ui.isWideLayout
 import com.ayang.glacier.ui.rememberAppSafePadding
 import com.ayang.glacier.ui.rememberSurfaceBackdrop
@@ -58,9 +57,6 @@ import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.glassSearchBarTransition
 import top.yukonga.miuix.kmp.glass.rememberGlassSearchBarAlpha
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.icon.glass.ChevronBackward
 import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
@@ -318,10 +314,10 @@ fun PageTopBar(
     title: String,
     backdrop: LayerBackdrop?,
     scrollBehavior: ScrollBehavior,
+    modifier: Modifier = Modifier,
     subtitle: String = "",
     expandable: Boolean = true,
     titleAlpha: () -> Float = { 1f },
-    modifier: Modifier = Modifier,
     obstructionStart: Dp = Dp.Unspecified,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
@@ -579,7 +575,7 @@ fun BackNavigationAction(
     if (LocalGlassActive.current) {
         GlassIconButton(onClick = onClick) {
             Icon(
-                imageVector = MiuixIcons.Glass.ChevronBackward,
+                imageVector = MiuixSymbols.ChevronBackward,
                 contentDescription = contentDescription,
                 modifier = Modifier
                     .size(PageMetrics.TopBarActionIconGlass)
@@ -588,10 +584,10 @@ fun BackNavigationAction(
             )
         }
     } else {
-        // 官方非玻璃档：普通 `MiuixIcons.Back`、24dp、onBackground（`BackNavigationIcon.kt:29-43`）。
+        // 官方非玻璃档：普通 `MiuixIcons.Symbol.Back`、24dp、onBackground（`BackNavigationIcon.kt:29-43`）。
         IconButton(onClick = onClick) {
             Icon(
-                imageVector = MiuixIcons.Back,
+                imageVector = MiuixSymbols.Back,
                 contentDescription = contentDescription,
                 modifier = Modifier
                     .size(24.dp)

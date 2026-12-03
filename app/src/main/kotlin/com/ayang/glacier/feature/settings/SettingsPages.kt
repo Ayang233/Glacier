@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -84,7 +86,7 @@ fun ThemeSettingsScreen(onBack: () -> Unit) {
     var grayscale by remember(revision) { mutableStateOf(preferences.grayscaleFrozenIcons) }
     var compact by remember(revision) { mutableStateOf(preferences.compactGrid) }
     var synthesize by remember(revision) { mutableStateOf(preferences.synthesizeAdaptiveIcons) }
-    var labelSize by remember(revision) { mutableStateOf(preferences.homeLabelSize) }
+    var labelSize by remember(revision) { mutableFloatStateOf(preferences.homeLabelSize) }
     var hideHomeLabels by remember(revision) { mutableStateOf(preferences.hideHomeLabels) }
     var predictiveBack by remember(revision) { mutableStateOf(preferences.predictiveBackEnabled) }
 
@@ -285,11 +287,11 @@ fun AutomationSettingsScreen(onBack: () -> Unit) {
     var skipCharging by remember(revision) { mutableStateOf(preferences.skipWhileCharging) }
     var skipForeground by remember(revision) { mutableStateOf(preferences.skipForegroundApp) }
     var skipNotifying by remember(revision) { mutableStateOf(preferences.skipNotifyingApp) }
-    var delay by remember(revision) { mutableStateOf(preferences.autoFreezeDelayMinutes.toFloat()) }
+    var delay by remember(revision) { mutableFloatStateOf(preferences.autoFreezeDelayMinutes.toFloat()) }
 
     // 权限/能力状态不是 Compose 状态：从系统设置返回时在 ON_RESUME 重新读一次，
     // 否则会出现"刚授权完，开关仍是禁用态"或相反。
-    var accessEpoch by remember { mutableStateOf(0) }
+    var accessEpoch by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { accessEpoch++ }
     val hasUsageAccess = remember(accessEpoch, context) { Platform.hasUsageStatsAccess(context) }
     val hasNotificationAccess = remember(accessEpoch, context) {

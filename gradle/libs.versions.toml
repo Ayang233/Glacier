@@ -1,6 +1,6 @@
 [versions]
 agp = "9.5.3"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinxSerialization = "1.13.0"
 composeBom = "2026.11.01"
 activityCompose = "1.13.0"
@@ -36,11 +36,12 @@ junit4 = { module = "junit:junit", version.ref = "junit" }
 # MIUIX OS4 —— 版本由 composite build（../miuix 源码）提供
 miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui" }
 miuix-preference = { module = "top.yukonga.miuix.kmp:miuix-preference" }
-miuix-icons = { module = "top.yukonga.miuix.kmp:miuix-icons" }
+# v0.9.5-rc04 起官方删除 miuix-icons / miuix-glass-icons 两个矢量图标模块，
+# 合并为单一的可变字重符号库 miuix-icons-symbol（MiuixIcons.Symbol.*）。
+miuix-icons-symbol = { module = "top.yukonga.miuix.kmp:miuix-icons-symbol" }
 miuix-material = { module = "top.yukonga.miuix.kmp:miuix-material" }
 miuix-blur = { module = "top.yukonga.miuix.kmp:miuix-blur" }
 miuix-glass = { module = "top.yukonga.miuix.kmp:miuix-glass" }
-miuix-glass-icons = { module = "top.yukonga.miuix.kmp:miuix-glass-icons" }
 miuix-nav = { module = "top.yukonga.miuix.kmp:miuix-nav" }
 miuix-squircle = { module = "top.yukonga.miuix.kmp:miuix-squircle" }
 

@@ -101,7 +101,7 @@ fun AppIconView(
  * 于是三处只在尺寸上有层级差异，字重 / 颜色角色 / 单行省略保持一致。
  */
 @Composable
-fun AppLabelTextStyle(fontSize: Float): TextStyle =
+fun appLabelTextStyle(fontSize: Float): TextStyle =
     MiuixTheme.textStyles.footnote1.copy(
         fontSize = fontSize.sp,
         fontWeight = FontWeight.Medium,

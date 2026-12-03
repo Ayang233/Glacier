@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    快捷设置磁贴图标：与品牌标记同源的对称雪花（24dp 画布）。
+    快捷设置磁贴 / 通知小图标 / 快捷方式图标：与品牌标记同源的对称雪花（24dp 画布）。
+    填充轮廓，无描边；白色填充 + tint，适配系统对通知小图标的单色要求。
+    字形外沿 18dp（占 24dp 画布的 75%）：上一版描边图标只有 10.8dp，
+    放进磁贴与系统图标（信号/蓝牙等约 18–20dp）并排时明显偏小。
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -10,139 +13,7 @@
     android:tint="#FFFFFFFF">
     <group>
         <path
-            android:pathData="M12.00,6.60 L12.00,17.40"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="1.00"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M7.32,9.30 L16.68,14.70"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="1.00"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M16.68,9.30 L7.32,14.70"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="1.00"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M12.00,15.40 L10.70,16.15"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M12.00,15.40 L13.30,16.15"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M12.00,14.20 L11.20,14.66"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M12.00,14.20 L12.80,14.66"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M14.94,13.70 L14.94,15.20"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M14.94,13.70 L16.24,12.95"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M13.91,13.10 L13.91,14.02"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M13.91,13.10 L14.70,12.64"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M14.94,10.30 L16.24,11.05"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M14.94,10.30 L14.94,8.80"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M13.91,10.90 L14.70,11.36"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M13.91,10.90 L13.91,9.98"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M12.00,8.60 L13.30,7.85"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M12.00,8.60 L10.70,7.85"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M12.00,9.80 L12.80,9.34"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M12.00,9.80 L11.20,9.34"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M9.06,10.30 L9.06,8.80"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M9.06,10.30 L7.76,11.05"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M10.09,10.90 L10.09,9.98"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M10.09,10.90 L9.30,11.36"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M9.06,13.70 L7.76,12.95"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M9.06,13.70 L9.06,15.20"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M10.09,13.10 L9.30,12.64"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M10.09,13.10 L10.09,14.02"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="0.80"
-            android:strokeLineCap="round" />
+            android:pathData="M11.21,3.00L11.21,21.00C11.21,21.44 11.56,21.79 12.00,21.79C12.44,21.79 12.79,21.44 12.79,21.00L12.79,21.00L12.79,3.00C12.79,2.56 12.44,2.21 12.00,2.21C11.56,2.21 11.21,2.56 11.21,3.00ZM3.81,8.18L19.40,17.18C19.78,17.40 20.26,17.27 20.48,16.90C20.70,16.52 20.57,16.03 20.19,15.82L20.19,15.82L4.60,6.82C4.22,6.60 3.74,6.73 3.52,7.10C3.30,7.48 3.43,7.97 3.81,8.18ZM19.40,6.82L3.81,15.82C3.43,16.03 3.30,16.52 3.52,16.90C3.74,17.27 4.22,17.40 4.60,17.18L4.60,17.18L20.19,8.18C20.57,7.97 20.70,7.48 20.48,7.10C20.26,6.73 19.78,6.60 19.40,6.82ZM11.60,16.96L9.20,18.35C8.82,18.57 8.69,19.05 8.91,19.43C9.13,19.81 9.61,19.94 9.99,19.72L9.99,19.72L12.40,18.33C12.77,18.11 12.90,17.63 12.68,17.25C12.47,16.87 11.98,16.74 11.60,16.96ZM11.60,18.33L14.01,19.72C14.39,19.94 14.87,19.81 15.09,19.43C15.31,19.05 15.18,18.57 14.80,18.35L14.80,18.35L12.40,16.96C12.02,16.74 11.53,16.87 11.32,17.25C11.10,17.63 11.23,18.11 11.60,18.33ZM16.10,14.82L16.10,17.60C16.10,18.04 16.46,18.39 16.89,18.39C17.33,18.39 17.68,18.04 17.68,17.60L17.68,17.60L17.68,14.82C17.68,14.39 17.33,14.03 16.89,14.03C16.46,14.03 16.10,14.39 16.10,14.82ZM17.29,15.51L19.69,14.12C20.07,13.90 20.20,13.41 19.98,13.04C19.76,12.66 19.28,12.53 18.90,12.75L18.90,12.75L16.50,14.14C16.12,14.36 15.99,14.84 16.21,15.22C16.43,15.60 16.91,15.73 17.29,15.51ZM16.50,9.86L18.90,11.25C19.28,11.47 19.76,11.34 19.98,10.96C20.20,10.59 20.07,10.10 19.69,9.88L19.69,9.88L17.29,8.49C16.91,8.27 16.43,8.40 16.21,8.78C15.99,9.16 16.12,9.64 16.50,9.86ZM17.68,9.18L17.68,6.40C17.68,5.96 17.33,5.61 16.89,5.61C16.46,5.61 16.10,5.96 16.10,6.40L16.10,6.40L16.10,9.18C16.10,9.61 16.46,9.97 16.89,9.97C17.33,9.97 17.68,9.61 17.68,9.18ZM12.40,7.04L14.80,5.65C15.18,5.43 15.31,4.95 15.09,4.57C14.87,4.19 14.39,4.06 14.01,4.28L14.01,4.28L11.60,5.67C11.23,5.89 11.10,6.37 11.32,6.75C11.53,7.13 12.02,7.26 12.40,7.04ZM12.40,5.67L9.99,4.28C9.61,4.06 9.13,4.19 8.91,4.57C8.69,4.95 8.82,5.43 9.20,5.65L9.20,5.65L11.60,7.04C11.98,7.26 12.47,7.13 12.68,6.75C12.90,6.37 12.77,5.89 12.40,5.67ZM7.90,9.18L7.90,6.40C7.90,5.96 7.54,5.61 7.11,5.61C6.67,5.61 6.32,5.96 6.32,6.40L6.32,6.40L6.32,9.18C6.32,9.61 6.67,9.97 7.11,9.97C7.54,9.97 7.90,9.61 7.90,9.18ZM6.71,8.49L4.31,9.88C3.93,10.10 3.80,10.59 4.02,10.96C4.24,11.34 4.72,11.47 5.10,11.25L5.10,11.25L7.50,9.86C7.88,9.64 8.01,9.16 7.79,8.78C7.57,8.40 7.09,8.27 6.71,8.49ZM7.50,14.14L5.10,12.75C4.72,12.53 4.24,12.66 4.02,13.04C3.80,13.41 3.93,13.90 4.31,14.12L4.31,14.12L6.71,15.51C7.09,15.73 7.57,15.60 7.79,15.22C8.01,14.84 7.88,14.36 7.50,14.14ZM6.32,14.82L6.32,17.60C6.32,18.04 6.67,18.39 7.11,18.39C7.54,18.39 7.90,18.04 7.90,17.60L7.90,17.60L7.90,14.82C7.90,14.39 7.54,14.03 7.11,14.03C6.67,14.03 6.32,14.39 6.32,14.82Z"
+            android:fillColor="#FFFFFFFF" />
     </group>
 </vector>

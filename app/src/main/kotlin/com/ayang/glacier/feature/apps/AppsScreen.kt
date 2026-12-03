@@ -47,6 +47,7 @@ import com.ayang.glacier.ui.components.EmptyState
 import com.ayang.glacier.ui.components.PageFrame
 import com.ayang.glacier.ui.components.PageMetrics
 import com.ayang.glacier.ui.components.TopBarAction
+import com.ayang.glacier.ui.icons.MiuixSymbols
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
@@ -61,11 +62,6 @@ import top.yukonga.miuix.kmp.glass.GlassSearchOverlay
 import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
 import top.yukonga.miuix.kmp.glass.GlassTransformPopup
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Close
-import top.yukonga.miuix.kmp.icon.glass.Filter
-import top.yukonga.miuix.kmp.icon.glass.Search
-import top.yukonga.miuix.kmp.icon.glass.Sort
 import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
@@ -169,9 +165,9 @@ fun AppsScreen() {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TopBarAction(MiuixIcons.Glass.Search, stringResource(R.string.search)) { searchOpen = true }
-                TopBarAction(MiuixIcons.Glass.Sort, stringResource(R.string.sort)) { sortOpen = true }
-                TopBarAction(MiuixIcons.Glass.Filter, stringResource(R.string.filter)) { filterOpen = true }
+                TopBarAction(MiuixSymbols.Search, stringResource(R.string.search)) { searchOpen = true }
+                TopBarAction(MiuixSymbols.Sort, stringResource(R.string.sort)) { sortOpen = true }
+                TopBarAction(MiuixSymbols.Filter, stringResource(R.string.filter)) { filterOpen = true }
             }
         },
         overlay = { pageBackdrop ->
@@ -194,8 +190,8 @@ fun AppsScreen() {
                     }
                 },
                 blurEnabled = glassActive,
-                searchIcon = MiuixIcons.Glass.Search,
-                closeIcon = MiuixIcons.Glass.Close,
+                searchIcon = MiuixSymbols.Search,
+                closeIcon = MiuixSymbols.Close,
             ) { query ->
                 // 搜索结果与列表同一套手势：点按 = 移进/移出主页（不收起浮层，可以连着挑几个），
                 // 长按 = 锚点菜单（先收浮层，避免两层浮层叠着）。
@@ -253,8 +249,8 @@ fun AppsScreen() {
                             )
                         }
                     },
+                    // 与官方同参：原地生长、锚点与面板之间不留额外间隙（`GlassPage.kt:760`）。
                     simplified = true,
-                    gap = 8.dp,
                 ) {
                     lastActionEntry?.let { entry ->
                         Text(

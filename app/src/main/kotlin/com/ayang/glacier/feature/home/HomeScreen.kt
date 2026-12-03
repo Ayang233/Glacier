@@ -50,6 +50,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.state.ToggleableState
@@ -71,7 +72,7 @@ import com.ayang.glacier.feature.common.AppAction
 import com.ayang.glacier.feature.common.AppActionRunner
 import com.ayang.glacier.feature.common.AppIconCornerRatio
 import com.ayang.glacier.feature.common.AppIconView
-import com.ayang.glacier.feature.common.AppLabelTextStyle
+import com.ayang.glacier.feature.common.appLabelTextStyle
 import com.ayang.glacier.feature.common.AppSearchResults
 import com.ayang.glacier.feature.common.SearchResultVerticalPadding
 import com.ayang.glacier.feature.common.SelectionActionRunner
@@ -124,15 +125,8 @@ import top.yukonga.miuix.kmp.glass.GlassTransformPopup
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
-import com.ayang.glacier.ui.icons.SnowflakeIcon
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Add
-import top.yukonga.miuix.kmp.icon.glass.Close
-import top.yukonga.miuix.kmp.icon.glass.Delete
-import top.yukonga.miuix.kmp.icon.glass.Edit
-import top.yukonga.miuix.kmp.icon.glass.MultiSelect
-import top.yukonga.miuix.kmp.icon.glass.Search
-import top.yukonga.miuix.kmp.icon.glass.Timer
+import com.ayang.glacier.ui.icons.MiuixSymbols
+import com.ayang.glacier.ui.icons.SnowflakeFilledIcon
 import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -194,6 +188,9 @@ private object HomeGridMetrics {
 @Composable
 fun HomeScreen() {
     val context = LocalContext.current
+    // 弹层回调不是组合体，读文案要用 configuration 感知的 `LocalResources`
+    // （Compose 1.13 的 lint 规则 LocalContextGetResourceValueCall 直接拦 `LocalContext.current.getString`）。
+    val resources = LocalResources.current
     val app = context.applicationContext as GlacierApplication
     val repository = app.repository
     val preferences = app.preferences
@@ -211,7 +208,7 @@ fun HomeScreen() {
     // 菜单作用域：`true` = 多选集合。打开时定下来，退场期间保持不变
     // （否则"移除"类动作清空选区后，标题会在退场动画里突然变成「已选择：0」）。
     var actionBatch by remember { mutableStateOf(false) }
-    var actionCount by remember { mutableStateOf(0) }
+    var actionCount by remember { mutableIntStateOf(0) }
     var tagEditorOpen by remember { mutableStateOf(false) }
     var tagPickerOpen by remember { mutableStateOf(false) }
     // 标签弹层的作用域快照：打开时锁定，弹层里勾选的过程中即使选区变了也不会串。
@@ -321,14 +318,14 @@ fun HomeScreen() {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TopBarAction(MiuixIcons.Glass.Search, stringResource(R.string.search)) {
+                TopBarAction(MiuixSymbols.Search, stringResource(R.string.search)) {
                     searchOpen = true
                 }
                 // 同一个按钮进/出多选：顶栏不再提供"关闭"，没有别的地方能退出这个模式。
                 // 常驻不隐藏：冻结入口在页面上的位置必须稳定，不能因为"这一页全冻上了"
                 // 就让顶栏少一个按钮（布局跳动比"点了没反应"更让人困惑）；
                 // 全冻时进去确实没有可执行的目标，由 FAB 的点击反馈说明原因。
-                TopBarAction(MiuixIcons.Glass.MultiSelect, stringResource(R.string.action_select)) {
+                TopBarAction(MiuixSymbols.MultiSelect, stringResource(R.string.action_select)) {
                     if (inSelection) {
                         selecting = false
                         selection = emptySet()
@@ -337,7 +334,7 @@ fun HomeScreen() {
                         UiFeedback.toast(context, R.string.hint_tap_to_select)
                     }
                 }
-                TopBarAction(MiuixIcons.Glass.Edit, stringResource(R.string.title_tag_editor)) {
+                TopBarAction(MiuixSymbols.Edit, stringResource(R.string.title_tag_editor)) {
                     tagEditorOpen = true
                 }
             }
@@ -417,10 +414,13 @@ fun HomeScreen() {
                     },
                     backdrop = fabBackdrop,
                 ) {
+                    // FAB 图标 30dp：字形本身只占 24dp 盒的 81%（外沿 19.4dp，是官方符号在
+                    // 24dp 下的标准光学尺寸），放在 56dp 胶囊里按 24dp 画会显小。
+                    // 30dp 盒 → 字形约 24dp，占按钮直径 43%，与系统 FAB 的图标比例一致。
                     Icon(
-                        imageVector = SnowflakeIcon,
+                        imageVector = SnowflakeFilledIcon,
                         contentDescription = stringResource(R.string.action_freeze),
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(30.dp),
                     )
                 }
             }
@@ -448,8 +448,8 @@ fun HomeScreen() {
                 searchTopPadding = LocalAppPageInsets.current.searchTop,
                 label = stringResource(R.string.search_hint),
                 blurEnabled = glassActive,
-                searchIcon = MiuixIcons.Glass.Search,
-                closeIcon = MiuixIcons.Glass.Close,
+                searchIcon = MiuixSymbols.Search,
+                closeIcon = MiuixSymbols.Close,
             ) { query ->
                 // 与 Apps 页同一个搜索结果实现（`AppSearchResults`：官方 Card + BasicComponent 行、
                 // 同一套让位与空态）。这里不再维护第二份手写列表。
@@ -544,9 +544,10 @@ fun HomeScreen() {
                             )
                         }
                     },
-                    // 与官方 example 一致：普通展开不复制锚点外围内容，只做原地生长。
+                    // 与官方 example 一致：普通展开不复制锚点外围内容，只做原地生长；
+                    // 锚点与面板之间不留额外间隙（官方 `GlassPage.kt:760` 传 `gap = 0.dp`，
+                    // 也是 `GlassTransformPopup` 的默认值），面板就是从被按的那一格长出来的。
                     simplified = true,
-                    gap = 8.dp,
                 ) {
                     menuTarget?.let { target ->
                         Text(
@@ -652,7 +653,7 @@ fun HomeScreen() {
                         // 提示语是"已安排 N 分钟后冻结"，不是菜单项标题「延时冻结」。
                         UiFeedback.toast(
                             context,
-                            context.getString(R.string.home_deferred_freeze_scheduled, minutes.toInt()),
+                            resources.getString(R.string.home_deferred_freeze_scheduled, minutes.toInt()),
                         )
                     }
                     deferredTarget = null
@@ -800,9 +801,9 @@ private fun HomeAppItem(
         Spacer(Modifier.height(HomeGridMetrics.IconLabelGap))
         Text(
             text = entry.label,
-            // 与列表行同一个排版权威（`AppLabelTextStyle`：footnote1 字号 + Medium 字重），
+            // 与列表行同一个排版权威（`appLabelTextStyle`：footnote1 字号 + Medium 字重），
             // 字号仍由「主页图标字号」设置覆盖，但不再与列表标题出现字重/截断方式的分叉。
-            style = AppLabelTextStyle(labelSize),
+            style = appLabelTextStyle(labelSize),
             color = if (entry.frozen) MiuixTheme.colorScheme.onSurfaceVariantSummary
             else MiuixTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -1022,7 +1023,7 @@ private fun TagEditorSheet(
                             endActions = {
                                 IconButton(onClick = { onRename(tag) }) {
                                     Icon(
-                                        imageVector = MiuixIcons.Glass.Edit,
+                                        imageVector = MiuixSymbols.Edit,
                                         contentDescription = stringResource(R.string.rename),
                                         modifier = Modifier.size(24.dp),
                                         tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -1030,7 +1031,7 @@ private fun TagEditorSheet(
                                 }
                                 IconButton(onClick = { onDelete(tag) }) {
                                     Icon(
-                                        imageVector = MiuixIcons.Glass.Delete,
+                                        imageVector = MiuixSymbols.Delete,
                                         contentDescription = stringResource(R.string.action_delete_tag),
                                         modifier = Modifier.size(24.dp),
                                         tint = MiuixTheme.colorScheme.error,
@@ -1044,7 +1045,7 @@ private fun TagEditorSheet(
             item {
                 GlassCard(Modifier.padding(bottom = PageMetrics.SectionGap)) {
                     SheetActionRow(
-                        icon = MiuixIcons.Glass.Add,
+                        icon = MiuixSymbols.Add,
                         label = stringResource(R.string.action_new_tag),
                         onClick = onNew,
                     )
@@ -1199,7 +1200,7 @@ private fun DeferredSheet(
             GlassCard(Modifier.padding(bottom = PageMetrics.SectionGap)) {
                 options.forEach { minutes ->
                     SheetActionRow(
-                        icon = MiuixIcons.Glass.Timer,
+                        icon = MiuixSymbols.Timer,
                         label = stringResource(R.string.minutes_format, minutes.toInt()),
                         onClick = { onPick(minutes) },
                     )

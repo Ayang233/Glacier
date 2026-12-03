@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,22 +20,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode as ComposeBlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ayang.glacier.BuildConfig
@@ -140,9 +140,10 @@ fun AboutScreen(
         animationSpec = tween(durationMillis = 200),
         label = "aboutTitleAlpha",
     )
-    val density = LocalDensity.current
-    // 官方 AboutPage.kt:223 的默认值，首帧后由品牌区实测高度替换；转屏/改字体后自动重测。
-    var logoHeight by remember { mutableStateOf(DefaultLogoHeight) }
+    // 官方 AboutPage.kt:223-225：品牌区高度是**测量期**得到的像素值，不是组合期的 Dp 估计。
+    // 下面的 `Layout` 先量头图、再量列表，占位 item 在测量时就能读到真实高度，
+    // 因此首帧就是最终高度（旧写法用 300dp 默认值 + onSizeChanged 回填，会露一帧错误高度）。
+    val logoHeightPx = remember { mutableIntStateOf(0) }
 
     // 内层的**背景录制层**：与 PageFrame 的页面录制层（供顶栏采样）是两个独立 layer。
     // 它只录 BgEffect 的背景 Spacer，品牌名/信息卡作为 Spacer 的兄弟采样它 → 不自采样。
@@ -218,102 +219,128 @@ fun AboutScreen(
             // 若仍传 1-p 会在纯色档把彩色渐变直接画出来。关档必须彻底退回纯色底。
             alpha = { if (glassActive) (1f - scrollProgress.value).coerceIn(0f, 1f) else 0f },
         ) {
-            // 先画头图、再画列表：列表盖在头图上（官方 AboutPage.kt:233-339 的层序），
-            // 透明占位让出头图区域，真实内容滚上来时从头图上方压过去。
-            AboutBrandHeader(
-                scrollProgress = { scrollProgress.value },
-                backdrop = aboutBackdrop,
-                logoBlend = logoBlend,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(logoContentPadding)
-                    .onSizeChanged { size ->
-                        with(density) { logoHeight = size.height.toDp() }
-                    },
-            )
-
-            LazyColumn(
-                state = lazyListState,
-                // 官方 AboutPage.kt:312-316：滚动/回弹/顶栏折叠只作用于列表本身，
-                // 固定在下方的 BgEffect 背景与品牌区不跟着位移。
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pageScrollModifiers(topAppBarScrollBehavior = scrollBehavior),
-                contentPadding = listContentPadding,
-                overscrollEffect = null,
-            ) {
-                // 官方 AboutPage.kt:318-339 的透明占位。
-                // 高度公式逐项保留官方：logoHeight + 52dp + logoPadding.top - scrollPadding.top + 126dp。
-                item(key = LogoSpacerKey) {
-                    Spacer(
+            // 官方 AboutPage.kt:234-436 的单遍 `Layout`：先量头图拿到真实高度，再量列表，
+            // 列表里的透明占位因此在**同一次测量**里就能读到正确高度——没有首帧跳变，
+            // 也不需要"先给一个 300dp 默认值、再用 onSizeChanged 回填"的自造兜底。
+            Layout(
+                modifier = Modifier.fillMaxSize(),
+                content = {
+                    // 层序照官方：先头图、后列表。列表盖在头图上，真实内容滚上来时从头图上方压过去。
+                    AboutBrandHeader(
+                        scrollProgress = { scrollProgress.value },
+                        backdrop = aboutBackdrop,
+                        logoBlend = logoBlend,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(
-                                logoHeight +
-                                    BrandLogoTopGap +
-                                    (logoPadding.calculateTopPadding() - scrollPadding.calculateTopPadding()) +
-                                    BrandContentGap,
-                            ),
+                            .padding(logoContentPadding),
                     )
-                }
 
-                // 官方 AboutPage.kt:354-413：正文放在同一个 item 里，并用
-                // `Spacer(Modifier.fillParentMaxHeight())` 把这一项撑到至少一屏。
-                // 少了这个占位，正文不足一屏时 LazyColumn 根本不可滚动，下拉只会走弹性
-                // overscroll：卡片会压到还没淡出的品牌区上，且 scrollProgress 永远为 0，
-                // 顶栏标题、品牌淡出都不会触发 —— 这正是官方与 Glacier 上下滑观感不同的根因。
-                item(key = AboutContentKey) {
-                    Box {
-                        Spacer(Modifier.fillParentMaxHeight())
-                        Column(
-                            modifier = Modifier.padding(bottom = scrollPadding.calculateBottomPadding()),
-                            verticalArrangement = Arrangement.spacedBy(PageMetrics.SectionGap),
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        LazyColumn(
+                            state = lazyListState,
+                            // 官方 AboutPage.kt:312-316：滚动/回弹/顶栏折叠只作用于列表本身，
+                            // 固定在下方的 BgEffect 背景与品牌区不跟着位移。
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .pageScrollModifiers(topAppBarScrollBehavior = scrollBehavior),
+                            contentPadding = listContentPadding,
+                            overscrollEffect = null,
                         ) {
-                            // 品牌区已展示应用名 + 版本号，这里不再重复版本行；
-                            // 包名与构建类型合成为一行技术信息。
-                            AboutCard {
-                                BasicComponent(
-                                    title = stringResource(R.string.about_package_label),
-                                    summary = "${BuildConfig.APPLICATION_ID} · ${BuildConfig.BUILD_TYPE}",
+                            // 官方 AboutPage.kt:318-339 的透明占位：
+                            // 高度 = 头图实测高度 − 列表顶部留白 + 126dp（品牌区与正文之间的留白）。
+                            // 读数发生在测量期（`layout` 块内），与头图测量同一次，因此不会闪。
+                            item(key = LogoSpacerKey) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .layout { measurable, constraints ->
+                                            val total = (
+                                                logoHeightPx.intValue -
+                                                    scrollPadding.calculateTopPadding().roundToPx() +
+                                                    BrandContentGap.roundToPx()
+                                                ).coerceAtLeast(0)
+                                            val placeable = measurable.measure(
+                                                constraints.copy(minHeight = total, maxHeight = total),
+                                            )
+                                            layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                                        },
                                 )
                             }
 
-                            AboutCard {
-                                BasicComponent(
-                                    title = stringResource(R.string.working_mode),
-                                    // selectedMode() 最终读 preferences.workingMode（普通 SharedPreferences
-                                    // 属性），订阅 revision 才能让设置页改完后摘要立即更新。
-                                    summary = remember(app.preferences.revision.intValue) {
-                                        repository.selectedMode().key
-                                    },
-                                )
-                                BasicComponent(
-                                    title = stringResource(R.string.about_device_label),
-                                    summary = repository.deviceSummary(),
-                                )
-                            }
+                            // 官方 AboutPage.kt:354-413：正文放在同一个 item 里，并用
+                            // `Spacer(Modifier.fillParentMaxHeight())` 把这一项撑到至少一屏。
+                            // 少了这个占位，正文不足一屏时 LazyColumn 根本不可滚动，下拉只会走弹性
+                            // overscroll：卡片会压到还没淡出的品牌区上，且 scrollProgress 永远为 0，
+                            // 顶栏标题、品牌淡出都不会触发 —— 这正是官方与 Glacier 上下滑观感不同的根因。
+                            item(key = AboutContentKey) {
+                                Box {
+                                    Spacer(Modifier.fillParentMaxHeight())
+                                    Column(
+                                        modifier = Modifier.padding(bottom = scrollPadding.calculateBottomPadding()),
+                                        verticalArrangement = Arrangement.spacedBy(PageMetrics.SectionGap),
+                                    ) {
+                                        // 品牌区已展示应用名 + 版本号，这里不再重复版本行；
+                                        // 包名与构建类型合成为一行技术信息。
+                                        AboutCard {
+                                            BasicComponent(
+                                                title = stringResource(R.string.about_package_label),
+                                                summary = "${BuildConfig.APPLICATION_ID} · ${BuildConfig.BUILD_TYPE}",
+                                            )
+                                        }
 
-                            // 许可证只保留可点击入口：SPDX 标识作为行尾值，
-                            // 不再额外放一条重复的 license label / notice。
-                            AboutCard {
-                                ArrowPreference(
-                                    title = stringResource(R.string.about_licenses),
-                                    endActions = {
-                                        AboutTrailingValue(stringResource(R.string.about_license_spdx))
-                                    },
-                                    onClick = onOpenLicenses,
-                                )
-                            }
+                                        AboutCard {
+                                            BasicComponent(
+                                                title = stringResource(R.string.working_mode),
+                                                // selectedMode() 最终读 preferences.workingMode（普通 SharedPreferences
+                                                // 属性），订阅 revision 才能让设置页改完后摘要立即更新。
+                                                summary = remember(app.preferences.revision.intValue) {
+                                                    repository.selectedMode().key
+                                                },
+                                            )
+                                            BasicComponent(
+                                                title = stringResource(R.string.about_device_label),
+                                                summary = repository.deviceSummary(),
+                                            )
+                                        }
 
-                            Text(
-                                text = stringResource(R.string.about_description),
-                                style = MiuixTheme.textStyles.footnote1,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
+                                        // 许可证只保留可点击入口：SPDX 标识作为行尾值，
+                                        // 不再额外放一条重复的 license label / notice。
+                                        AboutCard {
+                                            ArrowPreference(
+                                                title = stringResource(R.string.about_licenses),
+                                                endActions = {
+                                                    AboutTrailingValue(stringResource(R.string.about_license_spdx))
+                                                },
+                                                onClick = onOpenLicenses,
+                                            )
+                                        }
+
+                                        Text(
+                                            text = stringResource(R.string.about_description),
+                                            style = MiuixTheme.textStyles.footnote1,
+                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
+                },
+            ) { measurables, constraints ->
+                // 官方 AboutPage.kt:423-436 的测量策略：先头图（记下真实高度），再列表。
+                val relaxed = constraints.copy(minWidth = 0, minHeight = 0)
+                val logoPlaceable = measurables[0].measure(relaxed)
+                if (logoHeightPx.intValue != logoPlaceable.height) {
+                    logoHeightPx.intValue = logoPlaceable.height
+                }
+                val listPlaceable = measurables[1].measure(relaxed)
+                val width = constraints.constrainWidth(maxOf(logoPlaceable.width, listPlaceable.width))
+                val height = constraints.constrainHeight(maxOf(logoPlaceable.height, listPlaceable.height))
+                layout(width, height) {
+                    logoPlaceable.placeRelative(0, 0)
+                    listPlaceable.placeRelative(0, 0)
                 }
             }
         }
@@ -452,9 +479,6 @@ private const val LogoSpacerKey = "logoSpacer"
 
 /** 官方 `item(key = "about")`：正文卡片 + `fillParentMaxHeight` 撑高项。 */
 private const val AboutContentKey = "about"
-
-/** 官方 `mutableStateOf(300.dp)` 的首帧默认高度（`AboutPage.kt:223`）。 */
-private val DefaultLogoHeight = 300.dp
 
 /** 品牌区相对顶栏的额外上边距：官方 `pageContentPadding(extraTop = 40.dp)`（`:157`）。 */
 private val BrandTopGap = 40.dp

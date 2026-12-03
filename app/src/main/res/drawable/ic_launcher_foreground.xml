@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     品牌标记：白底 + 黑色主体，单色绘制。六向完全对称的雪花：
-    主轴 3 条（竖直 + 两条与水平成 30° 的对角线），6 条臂上各有一长一短两对
-    60° 分叉；所有臂按同一半径（r / 0.63r / 0.41r）与同一角度生成，没有手描的不对称。
-    主体整体按 0.90 缩放（原来看起来偏大），四周留白随之变大。
+    主轴 3 条（竖直 + 两条与水平成 30° 的对角线），6 条臂上各有一对 60° 分叉。
+    几何与 `ui/icons/SnowflakeFilledIcon.kt` 同源：每段笔画是"跑道形"闭合轮廓（两端半圆），
+    统一顺时针绕向靠 NonZero 并集成实心字形。按 2.51 等比放大到 108 画布，外沿 48.6dp，
+    与上一版描边图标的外接尺寸、留白完全一致（只换了填充语言，没有放大）。
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -12,139 +13,7 @@
     android:viewportHeight="108">
     <group>
         <path
-            android:pathData="M54.00,29.70 L54.00,78.30"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="4.50"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M32.96,41.85 L75.04,66.15"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="4.50"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M75.04,41.85 L32.96,66.15"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="4.50"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M54.00,69.30 L48.15,72.67"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M54.00,69.30 L59.85,72.67"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M54.00,63.90 L50.41,65.97"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M54.00,63.90 L57.59,65.97"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M67.25,61.65 L67.25,68.40"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M67.25,61.65 L73.10,58.27"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M62.57,58.95 L62.57,63.09"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M62.57,58.95 L66.16,56.88"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M67.25,46.35 L73.10,49.73"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M67.25,46.35 L67.25,39.60"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M62.57,49.05 L66.16,51.12"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M62.57,49.05 L62.57,44.91"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M54.00,38.70 L59.85,35.33"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M54.00,38.70 L48.15,35.33"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M54.00,44.10 L57.59,42.03"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M54.00,44.10 L50.41,42.03"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M40.75,46.35 L40.75,39.60"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M40.75,46.35 L34.90,49.73"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M45.43,49.05 L45.43,44.91"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M45.43,49.05 L41.84,51.12"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M40.75,61.65 L34.90,58.27"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M40.75,61.65 L40.75,68.40"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M45.43,58.95 L41.84,56.88"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M45.43,58.95 L45.43,63.09"
-            android:strokeColor="#FF000000"
-            android:strokeWidth="3.60"
-            android:strokeLineCap="round" />
+            android:pathData="M51.87,29.70L51.87,78.30C51.87,79.48 52.82,80.43 54.00,80.43C55.18,80.43 56.13,79.48 56.13,78.30L56.13,78.30L56.13,29.70C56.13,28.52 55.18,27.57 54.00,27.57C52.82,27.57 51.87,28.52 51.87,29.70ZM31.88,43.70L73.99,68.00C75.01,68.59 76.31,68.24 76.90,67.22C77.49,66.20 77.14,64.89 76.12,64.30L76.12,64.30L34.01,40.00C32.99,39.41 31.69,39.76 31.10,40.78C30.51,41.80 30.86,43.11 31.88,43.70ZM73.99,40.00L31.88,64.30C30.86,64.89 30.51,66.20 31.10,67.22C31.69,68.24 32.99,68.59 34.01,68.00L34.01,68.00L76.12,43.70C77.14,43.11 77.49,41.80 76.90,40.78C76.31,39.76 75.01,39.41 73.99,40.00ZM52.93,67.40L46.44,71.15C45.42,71.74 45.07,73.05 45.66,74.07C46.25,75.09 47.55,75.44 48.57,74.85L48.57,74.85L55.07,71.09C56.09,70.50 56.44,69.19 55.85,68.17C55.26,67.15 53.95,66.81 52.93,67.40ZM52.93,71.09L59.43,74.85C60.45,75.44 61.75,75.09 62.34,74.07C62.93,73.05 62.58,71.74 61.56,71.15L61.56,71.15L55.07,67.40C54.05,66.81 52.74,67.15 52.15,68.17C51.56,69.19 51.91,70.50 52.93,71.09ZM65.08,61.62L65.08,69.13C65.08,70.31 66.03,71.27 67.21,71.27C68.39,71.27 69.34,70.31 69.34,69.13L69.34,69.13L69.34,61.62C69.34,60.44 68.39,59.49 67.21,59.49C66.03,59.49 65.08,60.44 65.08,61.62ZM68.28,63.47L74.77,59.71C75.79,59.12 76.14,57.82 75.55,56.80C74.96,55.78 73.66,55.43 72.64,56.02L72.64,56.02L66.14,59.77C65.12,60.36 64.77,61.67 65.36,62.69C65.95,63.71 67.26,64.06 68.28,63.47ZM66.14,48.23L72.64,51.98C73.66,52.57 74.96,52.22 75.55,51.20C76.14,50.18 75.79,48.88 74.77,48.29L74.77,48.29L68.28,44.53C67.26,43.94 65.95,44.29 65.36,45.31C64.77,46.33 65.12,47.64 66.14,48.23ZM69.34,46.38L69.34,38.87C69.34,37.69 68.39,36.73 67.21,36.73C66.03,36.73 65.08,37.69 65.08,38.87L65.08,38.87L65.08,46.38C65.08,47.56 66.03,48.51 67.21,48.51C68.39,48.51 69.34,47.56 69.34,46.38ZM55.07,40.60L61.56,36.85C62.58,36.26 62.93,34.95 62.34,33.93C61.75,32.91 60.45,32.56 59.43,33.15L59.43,33.15L52.93,36.91C51.91,37.50 51.56,38.81 52.15,39.83C52.74,40.85 54.05,41.19 55.07,40.60ZM55.07,36.91L48.57,33.15C47.55,32.56 46.25,32.91 45.66,33.93C45.07,34.95 45.42,36.26 46.44,36.85L46.44,36.85L52.93,40.60C53.95,41.19 55.26,40.85 55.85,39.83C56.44,38.81 56.09,37.50 55.07,36.91ZM42.92,46.38L42.92,38.87C42.92,37.69 41.97,36.73 40.79,36.73C39.61,36.73 38.66,37.69 38.66,38.87L38.66,38.87L38.66,46.38C38.66,47.56 39.61,48.51 40.79,48.51C41.97,48.51 42.92,47.56 42.92,46.38ZM39.72,44.53L33.23,48.29C32.21,48.88 31.86,50.18 32.45,51.20C33.04,52.22 34.34,52.57 35.36,51.98L35.36,51.98L41.86,48.23C42.88,47.64 43.23,46.33 42.64,45.31C42.05,44.29 40.74,43.94 39.72,44.53ZM41.86,59.77L35.36,56.02C34.34,55.43 33.04,55.78 32.45,56.80C31.86,57.82 32.21,59.12 33.23,59.71L33.23,59.71L39.72,63.47C40.74,64.06 42.05,63.71 42.64,62.69C43.23,61.67 42.88,60.36 41.86,59.77ZM38.66,61.62L38.66,69.13C38.66,70.31 39.61,71.27 40.79,71.27C41.97,71.27 42.92,70.31 42.92,69.13L42.92,69.13L42.92,61.62C42.92,60.44 41.97,59.49 40.79,59.49C39.61,59.49 38.66,60.44 38.66,61.62Z"
+            android:fillColor="#FF000000" />
     </group>
 </vector>

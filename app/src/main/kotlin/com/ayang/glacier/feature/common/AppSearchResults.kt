@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -131,6 +132,13 @@ fun AppSearchResults(
     val revision = app.preferences.revision.intValue
     val results = remember(query, repository.snapshot, revision) {
         if (query.isBlank()) emptyList() else repository.apps(query)
+    }
+    // 换查询词回到列表顶部：官方 `IconPage.kt:652-657` 在搜索内容槽里做同一件事。
+    // 少了它，上一次搜索滚到中间时改关键词，新结果会从中间开始显示（列表状态是同一个）。
+    LaunchedEffect(query) {
+        if (listState.firstVisibleItemIndex != 0 || listState.firstVisibleItemScrollOffset != 0) {
+            listState.scrollToItem(0)
+        }
     }
     // 勾选框（应用页挑选器）要读主页归属，这里与 Apps 列表同一份 home 集合，避免逐行 O(n) 查找。
     // 副标题不再需要它：Checkbox 的选中态已经是「在不在主页」的唯一表达。

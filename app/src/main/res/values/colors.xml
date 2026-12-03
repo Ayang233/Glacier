@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="glacier_window_background">#FFF7F7F9</color>
+    <!--
+      窗口底色必须与 MIUIX `lightColorScheme().surface` 逐值相同（`miuix-ui/theme/Colors.kt`）：
+      它只在冷启动首帧与窗口重建时可见，一旦与主题 surface 有偏差，用户看到的就是"闪一下
+      另一种颜色"。此前这里是 #F7F7F9（蓝通道多 2），已按官方值改回 #F7F7F7。
+    -->
+    <color name="glacier_window_background">#FFF7F7F7</color>
 </resources>

@@ -21,8 +21,8 @@ android {
         // miuix-blur 的 RuntimeShader 门槛，决定 OS4 Glass 能否产出真实模糊。
         minSdk = 33
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.7.2"
+        versionCode = 15
+        versionName = "1.8.0"
     }
 
     // Release 签名：优先用仓库根的 signing.properties，其次用上一级工作区的
@@ -123,11 +123,12 @@ dependencies {
     // ---- MIUIX OS4 ----
     implementation(libs.miuix.ui)
     implementation(libs.miuix.preference)
-    implementation(libs.miuix.icons)
+    // v0.9.5-rc04 起官方把 miuix-icons / miuix-glass-icons 合并为可变字重符号库，
+    // 全部图标改走 MiuixIcons.Symbol.*（同名属性 + toImageVector()/rememberSymbolPainter）。
+    implementation(libs.miuix.icons.symbol)
     implementation(libs.miuix.material)
     implementation(libs.miuix.blur)
     implementation(libs.miuix.glass)
-    implementation(libs.miuix.glass.icons)
     implementation(libs.miuix.nav)
     // 官方 squircle 形状：应用图标与品牌图标的 MIUIX 圆角轮廓
     implementation(libs.miuix.squircle)
