@@ -317,3 +317,20 @@ tag 由 `target_commitish = main` 自动创建，指向远端 main 的最新提�
   等价替换（squircleSurface 品牌容器、CardDefaults.CornerRadius、textStyles.body2、
   folmeSpring 标题淡入、网格圆角 12dp、标签行纵向 token、GlassMotion 显隐动画、
   TopBarActionIcon、GroupCard 去冗余 Column）。
+
+1.9.0 发布细节：
+- 本地提交 `8bb964b`（4 files：主页启动路径按压反馈 + 1.9.0 release notes +
+  版本号 17/1.9.0 + SHA256SUMS）；`tools/push_api.py` 增量推送（4 paths / 70.4 KiB），
+  远端 main = `8bb964b`，脚本回显 "sha 与本地一致"；
+- Release 由 `tools/release_api.py v1.9.0 8bb964b… docs/release-notes/1.9.0.md <apk> SHA256SUMS.txt`
+  创建：tag `v1.9.0` → `8bb964b`，draft=false、prerelease=false；
+  https://github.com/Ayang233/Glacier/releases/tag/v1.9.0
+- 附件：`Glacier-release.apk` 4,573,253 B（sha256 `c72f4e7c…ba868`，API asset digest 一致）、
+  `SHA256SUMS.txt` 86 B（sha256 `3a2b58ef…9d24a`）；
+- 签名证书未变（`CN=Glacier, OU=Release, O=Ayang, C=CN`，证书 sha256 `46b3f848…82cf4`）；
+- 方案选型：先在 debug 包里做「按压反馈实验室」页（6 个方案并排 + 模拟耗时 / 模拟失败），
+  用户在模拟器上实测后选定 **A+B+C**（触感 + 官方 SinkFeedback 下沉 + HoldDown 保持按下），
+  随后落到主页真实启动路径并删除实验室页（源文件移出仓库备份在
+  `.workbuddy/removed/PressFeedbackLabScreen.kt`）；
+- 实测：模拟器点击主页应用 → `GlacierLaunch` 日志 `startActivity … requested=true in 14ms`，
+  无崩溃，按下态正常释放；设置页已无实验室入口。
