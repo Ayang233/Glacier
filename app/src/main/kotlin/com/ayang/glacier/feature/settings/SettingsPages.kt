@@ -39,6 +39,7 @@ import com.ayang.glacier.ui.components.PageMetrics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
+import top.yukonga.miuix.kmp.glass.GlassMotion
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SliderPreference
@@ -127,8 +128,8 @@ fun ThemeSettingsScreen(onBack: () -> Unit) {
                 // 只靠默认参数只会淡出、不折叠，行消失时高度是硬跳的。
                 CapturedAnimatedVisibility(
                     visible = iconPacks.isNotEmpty(),
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
+                    enter = fadeIn(GlassMotion.fadeIn()) + expandVertically(animationSpec = GlassMotion.barExpand()),
+                    exit = fadeOut(GlassMotion.fadeOut()) + shrinkVertically(animationSpec = GlassMotion.barCollapse()),
                 ) {
                     GlassDropdownPreference(
                         onSelectedIndexChange = { index ->
@@ -179,8 +180,8 @@ fun ThemeSettingsScreen(onBack: () -> Unit) {
                 // 不能让整行高度硬跳。
                 CapturedAnimatedVisibility(
                     visible = !hideHomeLabels,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
+                    enter = fadeIn(GlassMotion.fadeIn()) + expandVertically(animationSpec = GlassMotion.barExpand()),
+                    exit = fadeOut(GlassMotion.fadeOut()) + shrinkVertically(animationSpec = GlassMotion.barCollapse()),
                 ) {
                     SliderPreference(
                         value = labelSize,
@@ -319,8 +320,8 @@ fun AutomationSettingsScreen(onBack: () -> Unit) {
                 // 官方 dependent-option 范式的 enter/exit 与 MIUIX `ThemeSettingsPage.kt:247-251` 一致。
                 CapturedAnimatedVisibility(
                     visible = autoFreezeEnabled,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
+                    enter = fadeIn(GlassMotion.fadeIn()) + expandVertically(animationSpec = GlassMotion.barExpand()),
+                    exit = fadeOut(GlassMotion.fadeOut()) + shrinkVertically(animationSpec = GlassMotion.barCollapse()),
                 ) {
                     Column {
                         SliderPreference(

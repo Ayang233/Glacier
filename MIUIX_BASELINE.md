@@ -27,18 +27,19 @@
 | 项 | 值 |
 |---|---|
 | MIUIX 版本 | `0.9.5`（`build-logic/src/main/kotlin/BuildConfig.kt` 的 `LIBRARY_VERSION`） |
-| 官方 tag | **`v0.9.5-rc04`**（里程碑版本：Kotlin 2.5.0 + CMP 1.13.0 正式版） |
-| **MIUIX commit** | `02da384033196e9e26cf1e2c663634e848383c5a`（= `v0.9.5-rc04` tag 本身） |
-| commit 时间 | 2026-12-03 10:02:02 +0800 |
-| commit 标题 | `library: Remove repeated words from symbol names` |
-| 官方 main 追踪 | 基线钉在 **tag** 上（不再跟 main 漂移）；`origin/main` 已拉到 `a1add928`，仅作差距参考 |
+| 官方 tag | `v0.9.5-rc04`（里程碑版本：Kotlin 2.5.0 + CMP 1.13.0 正式版），**仍是最新 release** |
+| **MIUIX commit** | `d15a2e27`（`origin/main` 最新 = `v0.9.5-rc04` + 3 个提交） |
+| commit 时间 | 2026-12-04 |
+| commit 标题 | `chore(deps): update dependency dev.nucleusframework to v3.0.2 (#512)` |
+| 官方 main 追踪 | 本轮按用户要求**跟到 main 最新**；rc04 之后 3 个提交为 `docs`（Kotlin Archive 坐标说明）、`example`（Skiko Safari 尾调用规避）、`chore(deps)`（nucleus 3.0.2），**无任何库代码变化**，API 与 `v0.9.5-rc04` 完全一致 |
 | 本地补丁 | 已应用（`tools/miuix-composite-build.patch`） |
-| 核对日期 | 2026-12-03（R26：`e7c108ee` → `v0.9.5-rc04`，跨 55 个提交） |
+| 核对日期 | 2026-12-04（R27：`02da3840` → `d15a2e27`，跨 3 个提交） |
 
-> **R26 起恢复"钉 tag"策略。** rc04 是官方自述的里程碑版本（Kotlin 2.5.0、CMP 1.13.0 正式版、
-> 一批新编译参数），没有新问题就是 release。上一轮跟 main 是临时手段，现在有 tag 就钉 tag。
+> **R27 起基线改为跟 main 最新**（用户明确要求）。已确认上游最新 release 仍是 `v0.9.5-rc04`，
+> 没有更新的 tag；main 领先的这 3 个提交只动 `docs` / `example` / 依赖版本，
+> 库源码零变化，因此与"钉 rc04"在编译产物上等价。
 >
-> 本轮最大的破坏性变更：官方**删除 `:miuix-icons` 与 `:miuix-glass-icons`**，
+> R26 的破坏性变更仍然有效：官方**删除 `:miuix-icons` 与 `:miuix-glass-icons`**，
 > 合并为 `miuix-icons-symbol`（`MiuixIcons.Symbol.*`，可变字重 150–700）。
 > 所有 `MiuixIcons.Glass.*` / `MiuixIcons.extended.*` 已迁到新符号库，
 > 对照表见 `docs/audit/miuix-os4-r26-audit.md` §1.1。
@@ -167,8 +168,8 @@ tools/miuix-baseline.sh status
 #    重点看：@Deprecated 新增、公开签名变化、默认值变化、Compose/Kotlin 版本要求
 
 # 4. 切到目标 tag / commit（会顺带打本地补丁）
-#    R26 起回到"钉 tag"：当前 v0.9.5-rc04（02da3840）
-tools/miuix-baseline.sh pin v0.9.5-rc04
+#    R27 起按用户要求跟 main 最新：当前 d15a2e27（= v0.9.5-rc04 + 3，无库代码变化）
+tools/miuix-baseline.sh pin d15a2e27
 
 # 5. 先让 MIUIX 自己编过，再编 app
 ./gradlew :app:assembleDebug
@@ -257,3 +258,4 @@ adb install -r app/build/outputs/apk/debug/Glacier-debug.apk
 | 2026-11-25（同基线） | — | — | 预测性返回开关不闪 + dependent-option 官方动画（R20）：① `recreate()` 后新窗口首帧常拿不到 `WindowInsets`，整页按「没有状态栏」排一帧再跳回（真机录屏实测位移恒为一个状态栏高度 144px）。官方 MIUIX 的 recreate 机制保留，在 `MainActivity` 加 `RecreatedInsetsGate`：重建时内容照常组合（返回栈/key 不变），只把首帧绘制 alpha 压 0，等 `systemBars` inset 下发再显示（最多 3 帧兜底，底色与 `windowBackground` 同色）；组合结构两条路径必须一致，否则 `rememberSaveable` key 变化会让 NavDisplay 返回栈掉回首页。② dependent-option 行（图标包 / 主页标签字号 / 自动冻结子项）改用官方 `CapturedAnimatedVisibility(enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically())`（同 `ThemeSettingsPage.kt:247-251`），不再用默认参数导致「淡出后高度硬跳」。详见 `docs/audit/miuix-os4-r20-audit.md` |
 | 2026-11-26 | `542463a0`（main，`v0.9.5-rc01`） | `e7c108ee`（**main 最新**，rc01 + 10） | 升级最新基线（R21）：`GlassTopAppBar` 渐进模糊带重写（默认 `BandOverhang` 32→10dp、`ProgressiveBlurRadius` 80→32dp、`bottomContent` 起始比例自动计算）、`GlassBottomSheet` 的 `progressiveBlur` 默认 `false`（标题栏不再覆盖正文，`content` 的 `PaddingValues` 为 0）、新增官方 `GlassScrollableTabRow`、下拉弹层滚动指示器、AGP 9.5.3。Glacier 侧：主页标签 >4 个的玻璃档从普通 `TabRow` 换成官方 `GlassScrollableTabRow`；AGP 同步 9.5.3。详见 `docs/audit/miuix-os4-r21-audit.md` |
 | 2026-12-03 | `e7c108ee`（main，rc01 + 10） | **`02da3840`（tag `v0.9.5-rc04`）** | 里程碑版本，跨 55 个提交（R26）：Kotlin **2.5.0**、CMP **1.13.0 正式版**、Gradle 9.9.3；**删除 `miuix-icons` / `miuix-glass-icons`，合并为 `miuix-icons-symbol`**（`MiuixIcons.Symbol.*` 可变符号 585 个）；Glass 着色器采样边界/渐进模糊过渡/离屏 tile 剔除/MTK 恢复重建、`GlassIconButton` 按压反馈恢复、浮层夹安全区 + 锚点 `pivotY` 对齐、主题化按压 alpha（浅 20/255、深 36/255）。Glacier 侧：全部图标迁到 `MiuixIcons.Symbol.*`（新增 `ui/icons/MiuixSymbols.kt`）；底部导航删掉自算的 `max(24dp, safeBottom+8dp)` 交回组件内建 inset；关于页改官方单遍 `Layout` 测量；弹层 `gap` 改官方 0dp；窗口底色校准到官方 `surface`；搜索换词回顶。详见 `docs/audit/miuix-os4-r26-audit.md` |
+| 2026-12-04 | `02da3840`（tag `v0.9.5-rc04`） | **`d15a2e27`（main 最新，rc04 + 3）** | 按用户要求跟到 main 最新（R27）。已核对上游最新 release 仍是 `v0.9.5-rc04`，无更新 tag；这 3 个提交只动 `docs` / `example` / `chore(deps)`（nucleus 3.0.2），**库源码零变化**，与钉 rc04 编译等价。同时完成全项目「自造轮子」复查与低风险等价替换：① `GroupCard` 去掉包在官方 `Card` 里的冗余 `Column`；② 关于页品牌容器从自建 `RoundedCornerShape(24dp)` + `graphicsLayer{shape/clip}` 换官方 `squircleSurface`（`miuix-squircle`，API 33 以下自动回退）；③ 关于页模糊裁切形状取官方 `CardDefaults.CornerRadius`，版本号与行尾值改用 `MiuixTheme.textStyles.body2`（不再只取 `fontSize`）；④ 关于页标题淡入从 `tween(200)` 换官方 `folmeSpring(1.0f, 0.3f)`（与官方 `TopAppBar` 标题显隐同款）；⑤ 主页标签行与设置页 4 处 `CapturedAnimatedVisibility` 的裸 `fadeIn()/expandVertically()` 补上官方 `GlassMotion.fadeIn()/fadeOut()` 与 `barExpand()/barCollapse()`；⑥ 主页网格单元裁剪半径从自推 `56dp*0.22=12.32dp` 归到官方 12dp；⑦ 标签行纵向留白不再借用横向 token（上取 `GlassTabRowDefaults.TabPaddingVertical`，下取 `PageMetrics.SectionGap`）；⑧ 非玻璃档返回图标尺寸统一走 `PageMetrics.TopBarActionIcon`。保留并说明：底部弹层安全区并集（R15，官方组件未覆盖手势区/屏幕圆角）、底栏高度下发、Toast、雪花图标、`ui/effect/*` 均为官方 example 等价移植或库无对应 API。编译通过，模拟器实测主页与关于页渲染正常 |

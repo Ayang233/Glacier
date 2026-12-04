@@ -1,7 +1,6 @@
 package com.ayang.glacier.feature.about
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -49,7 +47,9 @@ import com.ayang.glacier.ui.components.PageMetrics
 import com.ayang.glacier.ui.components.pageScrollModifiers
 import com.ayang.glacier.ui.effect.BgEffectBackground
 import com.ayang.glacier.ui.effect.aboutLogoBlend
+import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
@@ -61,6 +61,7 @@ import top.yukonga.miuix.kmp.blur.textureBlur
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
 import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -130,14 +131,14 @@ fun AboutScreen(
             }
         }
     }
-    // 官方 AboutPage.kt:134-139：离散阈值 0.45 + 200ms tween。只在跨过阈值时切换目标值，
+    // 官方顶栏标题显隐同款弹簧（`TopAppBar.kt` 的 folmeSpring(1.0f, 0.3f)）。只在跨过阈值时切换目标值，
     // 滚动过程不逐帧改 alpha，顶栏不会跟着手指抖。
     val showTitle by remember(lazyListState) {
         computedStateOf { scrollProgress.value >= 0.45f }
     }
     val titleAlpha by animateFloatAsState(
         targetValue = if (showTitle) 1f else 0f,
-        animationSpec = tween(durationMillis = 200),
+        animationSpec = folmeSpring(damping = 1.0f, response = 0.3f),
         label = "aboutTitleAlpha",
     )
     // 官方 AboutPage.kt:223-225：品牌区高度是**测量期**得到的像素值，不是组合期的 Dp 估计。
@@ -163,7 +164,7 @@ fun AboutScreen(
         scrollBehavior = scrollBehavior,
         // 二级页不折叠大标题：官方 AboutPage.kt:139 的 `expandable = false`。
         expandable = false,
-        // 官方 AboutPage.kt:134-139：进度过 0.45 才显示标题，并用 200ms tween 淡入，
+        // 官方 AboutPage.kt:134-139：进度过 0.45 才显示标题，并用官方 folmeSpring 淡入，
         // 不是随滚动连续变化的线性函数（R21 审计 P1-7）。
         topBarTitleAlpha = { titleAlpha },
         // 官方示例每页显式加滚动条（`example/MainPage.kt:341-345`），这里交给 PageFrame 按 Scaffold 实测值排版。
@@ -371,17 +372,15 @@ private fun AboutBrandHeader(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(BrandContainerSize)
-                // 官方写法（AboutPage.kt:242-254）：graphicsLayer 的 shape + clip 裁容器，
-                // 白底固定不随主题反转，保证浅色/深色下品牌标记都有清晰轮廓。
                 .graphicsLayer {
                     val iconProgress = brandProgress(scrollProgress(), BrandFadeStartIcon)
-                    shape = BrandContainerShape
-                    clip = true
                     alpha = 1f - iconProgress
                     scaleX = 1f - iconProgress * BrandScaleDelta
                     scaleY = 1f - iconProgress * BrandScaleDelta
                 }
-                .background(Color.White),
+                // 官方形状：squircle 连续圆角（`miuix-squircle`），API 33 以下自动回退 RoundedCornerShape。
+                // 白底固定不随主题反转，保证浅色/深色下品牌标记都有清晰轮廓。
+                .squircleSurface(color = Color.White, cornerRadius = BrandCornerRadius),
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_brand_mark),
@@ -434,7 +433,7 @@ private fun AboutBrandHeader(
                     scaleY = 1f - versionProgress * BrandScaleDelta
                 },
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-            fontSize = BrandVersionFontSize,
+            style = MiuixTheme.textStyles.body2,
             textAlign = TextAlign.Center,
         )
     }
@@ -469,7 +468,7 @@ private fun AboutCard(
 private fun AboutTrailingValue(text: String) {
     Text(
         text = text,
-        fontSize = MiuixTheme.textStyles.body2.fontSize,
+        style = MiuixTheme.textStyles.body2,
         color = MiuixTheme.colorScheme.onSurfaceVariantActions,
     )
 }
@@ -501,16 +500,13 @@ private const val BrandScaleDelta = 0.05f
 private val BrandContainerSize = 88.dp
 private val BrandCornerRadius = 24.dp
 
-/** 只创建一次，避免每次绘制都在 graphicsLayer 里新建 Shape。 */
-private val BrandContainerShape = RoundedCornerShape(BrandCornerRadius)
 private val BrandIconSize = 74.dp
 private val BrandNameTopPadding = 12.dp
 private val BrandNameBottomPadding = 5.dp
 private val BrandNameFontSize = 35.sp
-private val BrandVersionFontSize = 14.sp
 
 // ---- 纹理模糊（官方 AboutPage.kt:276-286 品牌名）----
-/** 官方品牌名的模糊裁切圆角 16dp。 */
-private val BrandLogoBlurShape = RoundedCornerShape(16.dp)
+/** 官方品牌名的模糊裁切圆角：取官方 `CardDefaults.CornerRadius`（16dp）。 */
+private val BrandLogoBlurShape = RoundedCornerShape(CardDefaults.CornerRadius)
 /** 官方品牌名前景模糊半径 100f。 */
 private const val BrandLogoBlurRadius = 100f

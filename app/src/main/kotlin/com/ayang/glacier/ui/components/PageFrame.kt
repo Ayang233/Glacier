@@ -499,9 +499,8 @@ fun GroupCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.defaultColors(),
-    ) {
-        Column(content = content)
-    }
+        content = content,
+    )
 }
 
 /** 空状态：没有图标替代、没有自绘插画，只用官方排版。 */
@@ -590,7 +589,7 @@ fun BackNavigationAction(
                 imageVector = MiuixSymbols.Back,
                 contentDescription = contentDescription,
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(PageMetrics.TopBarActionIcon)
                     .then(mirror),
                 tint = MiuixTheme.colorScheme.onBackground,
             )

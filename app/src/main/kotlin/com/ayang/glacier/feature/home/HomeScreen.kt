@@ -120,6 +120,7 @@ import top.yukonga.miuix.kmp.glass.GlassSearchOverlay
 import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
 import top.yukonga.miuix.kmp.glass.GlassScrollableTabRow
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
+import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
 import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.glass.GlassTransformPopup
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
@@ -144,13 +145,13 @@ private object HomeGridMetrics {
     val VerticalSpacing = 16.dp
 
     /**
-     * 网格单元按压/长按叠层的裁剪半径。
+     * 网格单元按按/长按叠层的裁剪半径。
      *
-     * 与图标是同一根 squircle 曲线：`GridAppIcon(56dp) * AppIconCornerRatio(0.22) = 12.32dp`。
-     * 官方图标网格单元也是整格先 `squircleClip(12.dp)` 再 `clickable`（`IconPage.kt:403-411`），
-     * 这里不引入新的圆角数值。
+     * 直接取官方图标网格单元的整格裁剪半径 12dp（`example/IconPage.kt:403-411` 的
+     * `squircleClip(12.dp)`），不再用 `GridAppIcon(56dp) * AppIconCornerRatio(0.22) = 12.32dp`
+     * 这个自推数值。
      */
-    val CellCorner = PageMetrics.GridAppIcon * AppIconCornerRatio
+    val CellCorner = 12.dp
 
     /** 单元目标宽度：与官方 `example/IconPage.kt` 的图标网格公式一致（80dp 一列）。 */
     val CellWidth = 80.dp
@@ -347,8 +348,8 @@ fun HomeScreen() {
         topBarBottom = { topBarBackdrop ->
             CapturedAnimatedVisibility(
                 visible = snapshot.tags.size > 1,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
+                enter = fadeIn(GlassMotion.fadeIn()) + expandVertically(animationSpec = GlassMotion.barExpand()),
+                exit = fadeOut(GlassMotion.fadeOut()) + shrinkVertically(animationSpec = GlassMotion.barCollapse()),
             ) {
                 TagRow(
                     tags = snapshot.tags,
@@ -860,7 +861,9 @@ private fun TagRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = PageMetrics.Horizontal)
-            .padding(top = 6.dp, bottom = PageMetrics.Horizontal),
+            // 纵向留白不再借用横向 token：上边距取官方 `GlassTabRowDefaults.TabPaddingVertical`（6dp），
+            // 下边距取页面统一的分节间距 `PageMetrics.SectionGap`（12dp）。
+            .padding(top = GlassTabRowDefaults.TabPaddingVertical, bottom = PageMetrics.SectionGap),
     ) {
         when {
             segmentedBackdrop != null && names.size in 2..4 -> GlassSegmentedTabRow(
