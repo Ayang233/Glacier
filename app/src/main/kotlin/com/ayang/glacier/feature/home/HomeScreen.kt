@@ -49,7 +49,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -93,8 +95,11 @@ import com.ayang.glacier.ui.rememberSheetBottomPadding
 import com.ayang.glacier.ui.components.EmptyState
 import com.ayang.glacier.ui.components.PageFrame
 import com.ayang.glacier.ui.components.TopBarAction
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Checkbox
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
@@ -129,8 +134,11 @@ import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import com.ayang.glacier.ui.icons.MiuixSymbols
 import com.ayang.glacier.ui.icons.SnowflakeFilledIcon
 import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
+import top.yukonga.miuix.kmp.interfaces.HoldDownInteraction
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.SinkFeedback
+import top.yukonga.miuix.kmp.utils.pressable
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 /**
@@ -217,6 +225,10 @@ fun HomeScreen() {
     var tagNameDialog by remember { mutableStateOf<TagNameRequest?>(null) }
     var deleteTagTarget by remember { mutableStateOf<Tag?>(null) }
     var deferredTarget by remember { mutableStateOf<String?>(null) }
+    // 正在启动的应用：点下即进入 holdDown（官方 HoldDownInteraction），
+    // 直到 `AppActionRunner.launch` 返回（成功 / 失败 / 抛异常）才释放，
+    // 用来填掉「冻结应用要先解冻再 startActivity」这段界面静止的空窗。
+    var launchingPackage by remember { mutableStateOf<String?>(null) }
 
     val scope = rememberCoroutineScope()
     val scrollBehavior = MiuixScrollBehavior()
@@ -692,6 +704,7 @@ fun HomeScreen() {
                         showLabels = !preferences.hideHomeLabels,
                         selected = entry.packageName in selection,
                         selectionMode = inSelection,
+                        holding = launchingPackage == entry.packageName,
                         onClick = {
                             if (inSelection) {
                                 selection = if (entry.packageName in selection) {
@@ -700,7 +713,14 @@ fun HomeScreen() {
                                     selection + entry.packageName
                                 }
                             } else {
-                                scope.launch { runner.run(entry, AppAction.Launch) }
+                                scope.launch {
+                                    launchingPackage = entry.packageName
+                                    try {
+                                        runner.run(entry, AppAction.Launch)
+                                    } finally {
+                                        launchingPackage = null
+                                    }
+                                }
                             }
                         },
                         // 长按的作用域按"这一个应用有没有被选中"决定，而不是"在不在多选态"：
@@ -738,6 +758,14 @@ fun HomeScreen() {
  * `MiuixIndication` 自己淡出（beta04 的 200ms 释放保持），不再有任何外力维持按下态。
  * 锚点浮层展开时整格内容由 `glassPopupAnchor` 隐藏，按下叠层和标签都不会残留。
  *
+ * **点击反馈（启动路径，A+B+C）**：
+ * - **A 触感**：点击瞬间 `HapticFeedbackType.ContextClick`（官方 dropdown / spinner 同款）；
+ * - **B 下沉**：整格挂官方 `SinkFeedback`（`Modifier.pressable`，与官方 `Card` 的
+ *   `pressFeedbackType = Sink` 同一实现），`delay = null` 让按下立即出现；
+ * - **C 保持按下**：启动进行中由 [holding] 驱动官方 `HoldDownInteraction`，
+ *   把按下态钉到 `launch` 返回，填掉「解冻 → startActivity」的空窗；
+ *   官方 `HoldDownObserver` 是 internal，这里按它的写法手动 emit / release。
+ *
  * **选中态**：官方 [Checkbox] 叠在图标右上角作角标；`onClick = null`（整格手势已由
  * `combinedClickable` 承担），勾选框只做状态显示。网格里只在已选中时画角标：
  * 未选中态是不透明的 `secondary` 圆，叠在 56dp 图标上会把图标糊掉。
@@ -750,11 +778,30 @@ private fun HomeAppItem(
     showLabels: Boolean,
     selected: Boolean,
     selectionMode: Boolean,
+    holding: Boolean,
     onClick: () -> Unit,
     onLongClick: (GlassPopupAnchor) -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val anchor = rememberGlassPopupAnchor()
+    val haptic = LocalHapticFeedback.current
+
+    // C：启动进行中保持按下态。写法照官方 `HoldDownObserver`（internal）：
+    // 进入组合即 emit HoldDown，取消 / 离开组合时一定 emit Release。
+    if (holding) {
+        LaunchedEffect(interactionSource) {
+            val hold = HoldDownInteraction.HoldDown()
+            interactionSource.emit(hold)
+            try {
+                awaitCancellation()
+            } finally {
+                withContext(NonCancellable) {
+                    interactionSource.emit(HoldDownInteraction.Release(hold))
+                }
+            }
+        }
+    }
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -770,11 +817,22 @@ private fun HomeAppItem(
             )
             // 整格登记为锚点：浮层从这一格原地长大，展开期间整格（图标 + 标签）一起隐藏。
             .glassPopupAnchor(anchor, cornerRadius = HomeGridMetrics.CellCorner)
+            // B：官方 SinkFeedback 整格下沉；与 combinedClickable 共用同一个 interactionSource
+            // （官方 Card 就是 pressable + clickable 共用一份 source）。
+            .pressable(
+                interactionSource = interactionSource,
+                indication = SinkFeedback(),
+                delay = null,
+            )
             .combinedClickable(
                 interactionSource = interactionSource,
                 // 叠层不铺整格：由下面的图标自己画（见函数头）。
                 indication = null,
-                onClick = onClick,
+                onClick = {
+                    // A：触感。放在点击（松手）时，与实验室页验证过的手感一致。
+                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                    onClick()
+                },
                 onLongClick = { onLongClick(anchor) },
             ),
     ) {
