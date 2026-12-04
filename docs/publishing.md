@@ -300,3 +300,20 @@ tag 由 `target_commitish = main` 自动创建，指向远端 main 的最新提�
   官方删除 `miuix-icons` / `miuix-glass-icons` 合并为 `miuix-icons-symbol`，全项目 26 个图标
   迁到可变符号；底部导航的底部留白交回组件内建 inset、关于页改官方单遍 `Layout` 消首帧跳变、
   雪花统一为填充字形（FAB 30dp / 磁贴 18dp）；顺带修 Android 13 磁贴点击崩溃、lint 4 error 清零。
+
+1.8.1 发布细节：
+- 本地提交 `7c7e54f`（8 files：R27 基线记录 + 8 处自造轮子等价替换 + 1.8.1 release notes +
+  版本号 16/1.8.1 + SHA256SUMS）；`git push` 直连不可用（沙箱/宿主 git 凭据
+  `SEC_E_NO_CREDENTIALS`），`tools/push_api.py` 增量推送（8 paths / 187.9 KiB），
+  远端 main = `7c7e54f`，脚本回显 "sha 与本地一致"；
+- Release 由 `tools/release_api.py v1.8.1 7c7e54f… docs/release-notes/1.8.1.md <apk> SHA256SUMS.txt`
+  创建：tag `v1.8.1` → `7c7e54f`，draft=false、prerelease=false；
+  https://github.com/Ayang233/Glacier/releases/tag/v1.8.1
+- 附件：`Glacier-release.apk` 4,573,249 B（sha256 `ab54a1bc…14ab`，API asset digest 一致）、
+  `SHA256SUMS.txt` 86 B（sha256 `fb456191…0cf5`）；
+- 签名证书未变（`CN=Glacier, OU=Release, O=Ayang, C=CN`，证书 sha256 `46b3f848…82cf4`）；
+- 本轮重点（R27）：基线从 tag `v0.9.5-rc04` 跟到 main 最新 `d15a2e27`（rc04 + 3，
+  只动 docs / example / chore(deps)，库源码零变化）；全项目自造轮子复查后完成 8 处低风险
+  等价替换（squircleSurface 品牌容器、CardDefaults.CornerRadius、textStyles.body2、
+  folmeSpring 标题淡入、网格圆角 12dp、标签行纵向 token、GlassMotion 显隐动画、
+  TopBarActionIcon、GroupCard 去冗余 Column）。
