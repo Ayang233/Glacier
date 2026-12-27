@@ -353,3 +353,26 @@ tag 由 `target_commitish = main` 自动创建，指向远端 main 的最新提�
   关于页模糊裁切改 `GlassShape + rememberSquircleShape`，只读复选框改 Boolean 重载，
   FAB 显隐改用 `GlassMotion.fadeIn/fadeOut` 与 `scaleIn/scaleOut`；品牌雪花在实机核对官方
   `Frost` / `SnowSnowing` 后保留自绘纯六向雪花。
+
+1.10.1 发布细节：
+- 本地提交 `cfcaddd`（10 files：R29 主页网格按压态去整格叠层、`MIUIX_BASELINE.md` 同步、
+  `docs/audit/miuix-os4-r29-audit.md`、`docs/verification/r29/` 4 张验证截图、
+  1.10.1 release notes、版本号 19/1.10.1、SHA256SUMS）；
+  `git push origin main` 直连成功（`e007bde..cfcaddd`），`git ls-remote` 回读远端 main =
+  `cfcaddd6cdbbdb6695b8ae8d61ae35ff95e2ff8f`，与本地 HEAD 一致；
+- Release 由 `tools/release_api.py v1.10.1 cfcaddd6cdb… docs/release-notes/1.10.1.md <apk> SHA256SUMS.txt`
+  创建：tag `v1.10.1` → `cfcaddd6cdb…`，draft=false、prerelease=false；
+  https://github.com/Ayang233/Glacier/releases/tag/v1.10.1
+  （创建请求返回时 `api.github.com` 出现一次 TLS EOF，发布实际已建立；复查 `releases/tags/v1.10.1`
+  确认 release 存在、assets 为空后，按 release id 单独重传两个附件成功）；
+- 附件：`Glacier-release.apk` 4,196,187 B（sha256 `24fcdcea…b67158`，API asset digest 一致）、
+  `SHA256SUMS.txt` 86 B（sha256 `309f8262…f0310e`，API asset digest 一致）；以
+  `Accept: application/octet-stream` 下载两个附件复核，与本地 `sha256sum` 一致；
+- 签名证书未变（`CN=Glacier, OU=Release, O=Ayang, C=CN`，证书 sha256 `46b3f848…82cf4`）；
+- 本轮重点（R29）：主页网格单元 `showIndication = true → false`，去掉整格 `MiuixIndication` 灰块
+  （88×82dp，比 56dp 图标大一圈且不同心），只保留官方 `Card` 的 `Sink` 下沉 + `holdDownState`
+  启动保持 + 点击触感，无自建代码；`assembleDebug` / `testDebugUnitTest`（13/13）/ `lintDebug`
+  （0 errors）/ `tools/miuix-baseline.sh verify` 通过；模拟器浅/深色按住实测图标 56dp → 约 52.9dp、
+  不再出现灰块，长按菜单与点按启动正常；
+- 未做项：本轮没有在模拟器做覆盖升级实测（`adb` 调用被宿主权限拦截），release APK 只核对了
+  `apksigner verify` 证书、`output-metadata.json` 的 `versionCode 19 / versionName 1.10.1` 与 SHA-256。
