@@ -334,3 +334,22 @@ tag 由 `target_commitish = main` 自动创建，指向远端 main 的最新提�
   `.workbuddy/removed/PressFeedbackLabScreen.kt`）；
 - 实测：模拟器点击主页应用 → `GlacierLaunch` 日志 `startActivity … requested=true in 14ms`，
   无崩溃，按下态正常释放；设置页已无实验室入口。
+
+1.10.0 发布细节：
+- 本地提交 `a0da0ec`（29 files：MIUIX 基线 `73b8e854` 文档、R28 七维度审计、16 张验证截图、
+  官方组件/token/动效适配、1.10.0 release notes、版本号 18/1.10.0、SHA256SUMS）；
+  `git push origin main` 直连成功（`8ebf9b2..a0da0ec`），远端 main = `a0da0ec`，与本地 HEAD 一致；
+- Release 由 `tools/release_api.py v1.10.0 a0da0ec… docs/release-notes/1.10.0.md <apk> SHA256SUMS.txt`
+  创建：tag `v1.10.0` → `a0da0ec…`，draft=false、prerelease=false；
+  https://github.com/Ayang233/Glacier/releases/tag/v1.10.0
+- 附件：`Glacier-release.apk` 4,196,191 B（sha256 `bdfb5f11…96e2b`，API asset digest 一致，
+  下载复核一致）、`SHA256SUMS.txt` 86 B（sha256 `3fcd28cf…f2a`，下载复核一致）；
+- 签名证书未变（`CN=Glacier, OU=Release, O=Ayang, C=CN`，证书 sha256 `46b3f848…82cf4`）；
+- 覆盖升级实测：模拟器从已装 1.8.0（versionCode 15）`adb install -r` 到 1.10.0（versionCode 18），
+  同签名覆盖成功、启动无 crash，`dumpsys package` 显示 `versionName=1.10.0`；
+- 本轮重点（R28）：MIUIX 基线升到 main `73b8e854`（`v0.9.5-rc06` + 50），全项目按七维度清查
+  自造轮子并替换为官方组件/token/动效；`rememberLayerBackdrop` 迁到 `backgroundColor` 新 API，
+  主页网格单元改官方交互 `Card`，底栏接入官方 `maxWidth(items)` / `capsuleMaxWidth`，
+  关于页模糊裁切改 `GlassShape + rememberSquircleShape`，只读复选框改 Boolean 重载，
+  FAB 显隐改用 `GlassMotion.fadeIn/fadeOut` 与 `scaleIn/scaleOut`；品牌雪花在实机核对官方
+  `Frost` / `SnowSnowing` 后保留自绘纯六向雪花。
