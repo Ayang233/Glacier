@@ -12,9 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -96,15 +94,13 @@ fun AppIconView(
 /**
  * 应用名称的统一文字层级（§9 一致性：Home 网格 / Apps 列表 / 搜索结果）。
  *
- * 列表行由官方 [BasicComponent] 排版（`headline1`=17sp + Medium，见 `Component.kt:89-95`）；
- * 网格标签沿用同一字重，只把字号降到 `footnote1`（13sp，可被「主页图标字号」设置覆盖），
- * 于是三处只在尺寸上有层级差异，字重 / 颜色角色 / 单行省略保持一致。
+ * 网格标签直接取官方 `footnote1`（13sp）作为唯一排版来源；产品设置「主页图标字号」
+ * 只覆盖字号，不再自造字重，字重 / 行高等其余属性继续跟随官方 TextStyle。
  */
 @Composable
 fun appLabelTextStyle(fontSize: Float): TextStyle =
     MiuixTheme.textStyles.footnote1.copy(
         fontSize = fontSize.sp,
-        fontWeight = FontWeight.Medium,
     )
 
 /**
@@ -206,7 +202,9 @@ fun AppRow(
                     )
                 }
                 if (onHome != null) {
-                    Checkbox(state = ToggleableState(onHome), onClick = null)
+                    // 最新基线新增的 Boolean 重载：只读勾选框由官方组件承接
+                    // `ToggleableState` 转换与无障碍语义，不再由调用方自己映射。
+                    Checkbox(checked = onHome, onCheckedChange = null)
                 }
             }
         },

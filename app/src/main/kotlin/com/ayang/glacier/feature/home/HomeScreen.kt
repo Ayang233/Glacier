@@ -8,11 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -95,12 +91,11 @@ import com.ayang.glacier.ui.rememberSheetBottomPadding
 import com.ayang.glacier.ui.components.EmptyState
 import com.ayang.glacier.ui.components.PageFrame
 import com.ayang.glacier.ui.components.TopBarAction
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Checkbox
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
@@ -134,11 +129,8 @@ import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import com.ayang.glacier.ui.icons.MiuixSymbols
 import com.ayang.glacier.ui.icons.SnowflakeFilledIcon
 import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
-import top.yukonga.miuix.kmp.interfaces.HoldDownInteraction
-import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.SinkFeedback
-import top.yukonga.miuix.kmp.utils.pressable
+import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 /**
@@ -155,9 +147,10 @@ private object HomeGridMetrics {
     /**
      * 网格单元按按/长按叠层的裁剪半径。
      *
-     * 直接取官方图标网格单元的整格裁剪半径 12dp（`example/IconPage.kt:403-411` 的
-     * `squircleClip(12.dp)`），不再用 `GridAppIcon(56dp) * AppIconCornerRatio(0.22) = 12.32dp`
-     * 这个自推数值。
+     * 直接取官方图标网格单元的整格圆角 12dp（`example/IconPage.kt` 的
+     * `IconCellCornerRadius`，由 `rememberSurfaceShape` 解析成官方 squircle），
+     * 不再用 `GridAppIcon(56dp) * AppIconCornerRatio(0.22) = 12.32dp` 这个自推数值。
+     * 单元现在交给官方 `Card` 的 `squircleSurface` 裁切，该值同时作为 Card 圆角与锚点圆角。
      */
     val CellCorner = 12.dp
 
@@ -193,7 +186,7 @@ private object HomeGridMetrics {
  * 整条顶栏交叉淡入淡出），那是自造的排版层：同一个 `title1` 被临时缩成 26.5sp，
  * 与其它页的大标题不再同源。现在改回官方两行，不再有任何字号缩放。
  */
-@OptIn(ExperimentalFoundationApi::class, ExperimentalScrollBarApi::class)
+@OptIn(ExperimentalScrollBarApi::class)
 @Composable
 fun HomeScreen() {
     val context = LocalContext.current
@@ -225,8 +218,8 @@ fun HomeScreen() {
     var tagNameDialog by remember { mutableStateOf<TagNameRequest?>(null) }
     var deleteTagTarget by remember { mutableStateOf<Tag?>(null) }
     var deferredTarget by remember { mutableStateOf<String?>(null) }
-    // 正在启动的应用：点下即进入 holdDown（官方 HoldDownInteraction），
-    // 直到 `AppActionRunner.launch` 返回（成功 / 失败 / 抛异常）才释放，
+    // 正在启动的应用：作为官方 Card 的 `holdDownState` 传入，由 Card 内部的
+    // HoldDownObserver 保持按下态，直到 `AppActionRunner.launch` 返回（成功 / 失败 / 抛异常），
     // 用来填掉「冻结应用要先解冻再 startActivity」这段界面静止的空窗。
     var launchingPackage by remember { mutableStateOf<String?>(null) }
 
@@ -394,8 +387,8 @@ fun HomeScreen() {
             // `enabled` 形参，不做自造的灰化禁用态）。
             CapturedAnimatedVisibility(
                 visible = entries.isNotEmpty(),
-                enter = fadeIn(GlassMotion.barExpand()) + scaleIn(GlassMotion.scaleIn(), initialScale = 0.8f),
-                exit = fadeOut(GlassMotion.barCollapse()) + scaleOut(GlassMotion.scaleOut(), targetScale = 0.8f),
+                enter = fadeIn(GlassMotion.fadeIn()) + scaleIn(GlassMotion.scaleIn(), initialScale = 0.8f),
+                exit = fadeOut(GlassMotion.fadeOut()) + scaleOut(GlassMotion.scaleOut(), targetScale = 0.8f),
             ) {
                 GlassFloatingActionButton(
                     onClick = {
@@ -744,33 +737,25 @@ fun HomeScreen() {
 /**
  * 网格单元。
  *
- * 点击热区是整格 [Column]（含标签）：点 = 启动（多选态里 = 切换勾选）；
+ * 点击热区是整格（含标签）：点 = 启动（多选态里 = 切换勾选）；
  * 长按 = 打开锚点菜单（作用域见调用点：已选中 → 批量，未选中 → 单应用）。
+ *
+ * **交互全部交回官方 [Card]**：`onClick` / `onLongPress` 由 Card 内建的
+ * `combinedClickable` 承接，`showIndication = true` 画官方 `MiuixIndication`，
+ * `pressFeedbackType = PressFeedbackType.Sink` 画官方整格下沉，
+ * `holdDownState = holding` 由 Card 内部的 `HoldDownObserver` 维持启动中的按下态。
+ * 这里不再自己创建 interactionSource、不再手写 `pressable` / `indication`，
+ * 也不再重写库内部的 HoldDown emit/release 逻辑。
+ *
+ * **形状**：Card 的 `squircleSurface` 用 `cornerRadius = 12dp` 同时裁切按压层和按压反馈；
+ * 与最新官方 `IconPage` 的 `rememberSurfaceShape(IconCellCornerRadius)` 同一个官方平滑圆角。
  *
  * **锚点**：整个单元用 `glassPopupAnchor` 登记为锚点（官方要求挂在控件最外层，
  * 不是图标上），图标节点再用 `glassPopupAnchorContent` 标出"过渡里要复制的内容"。
- * 菜单展开时 `GlassTransformPopup` 会把锚点内容淡出，所以长按后不会有任何残留的按下层。
  *
- * **按压叠层只覆盖图标**：`combinedClickable` 的 `indication` 置 `null`，改由图标
- * 自己订阅同一个 `interactionSource`（`Modifier.indication`）——与官方 `GlassIconButton`
- * 的写法同构（`matchParentSize().clip(shape).indication(...)`）。
- * 叠层因此是图标的 squircle，而不是"整格含标签"的一块方块；松手后由
- * `MiuixIndication` 自己淡出（beta04 的 200ms 释放保持），不再有任何外力维持按下态。
- * 锚点浮层展开时整格内容由 `glassPopupAnchor` 隐藏，按下叠层和标签都不会残留。
- *
- * **点击反馈（启动路径，A+B+C）**：
- * - **A 触感**：点击瞬间 `HapticFeedbackType.ContextClick`（官方 dropdown / spinner 同款）；
- * - **B 下沉**：整格挂官方 `SinkFeedback`（`Modifier.pressable`，与官方 `Card` 的
- *   `pressFeedbackType = Sink` 同一实现），`delay = null` 让按下立即出现；
- * - **C 保持按下**：启动进行中由 [holding] 驱动官方 `HoldDownInteraction`，
- *   把按下态钉到 `launch` 返回，填掉「解冻 → startActivity」的空窗；
- *   官方 `HoldDownObserver` 是 internal，这里按它的写法手动 emit / release。
- *
- * **选中态**：官方 [Checkbox] 叠在图标右上角作角标；`onClick = null`（整格手势已由
- * `combinedClickable` 承担），勾选框只做状态显示。网格里只在已选中时画角标：
- * 未选中态是不透明的 `secondary` 圆，叠在 56dp 图标上会把图标糊掉。
+ * **选中态**：官方 [Checkbox] 的 Boolean 重载叠在图标右上角作角标；`onCheckedChange = null`
+ * 表示只读（整格 Card 手势已承担点击），勾选框只表达状态。
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HomeAppItem(
     entry: AppEntry,
@@ -782,28 +767,9 @@ private fun HomeAppItem(
     onClick: () -> Unit,
     onLongClick: (GlassPopupAnchor) -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
     val anchor = rememberGlassPopupAnchor()
     val haptic = LocalHapticFeedback.current
-
-    // C：启动进行中保持按下态。写法照官方 `HoldDownObserver`（internal）：
-    // 进入组合即 emit HoldDown，取消 / 离开组合时一定 emit Release。
-    if (holding) {
-        LaunchedEffect(interactionSource) {
-            val hold = HoldDownInteraction.HoldDown()
-            interactionSource.emit(hold)
-            try {
-                awaitCancellation()
-            } finally {
-                withContext(NonCancellable) {
-                    interactionSource.emit(HoldDownInteraction.Release(hold))
-                }
-            }
-        }
-    }
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Card(
         modifier = Modifier
             .fillMaxWidth()
             // 名称隐藏时把可访问名称补回整格（读屏仍念得出应用名），
@@ -816,67 +782,63 @@ private fun HomeAppItem(
                 },
             )
             // 整格登记为锚点：浮层从这一格原地长大，展开期间整格（图标 + 标签）一起隐藏。
-            .glassPopupAnchor(anchor, cornerRadius = HomeGridMetrics.CellCorner)
-            // B：官方 SinkFeedback 整格下沉；与 combinedClickable 共用同一个 interactionSource
-            // （官方 Card 就是 pressable + clickable 共用一份 source）。
-            .pressable(
-                interactionSource = interactionSource,
-                indication = SinkFeedback(),
-                delay = null,
-            )
-            .combinedClickable(
-                interactionSource = interactionSource,
-                // 叠层不铺整格：由下面的图标自己画（见函数头）。
-                indication = null,
-                onClick = {
-                    // A：触感。放在点击（松手）时，与实验室页验证过的手感一致。
-                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                    onClick()
-                },
-                onLongClick = { onLongClick(anchor) },
-            ),
+            .glassPopupAnchor(anchor, cornerRadius = HomeGridMetrics.CellCorner),
+        cornerRadius = HomeGridMetrics.CellCorner,
+        insideMargin = PaddingValues(0.dp),
+        colors = CardDefaults.defaultColors(color = Color.Transparent),
+        pressFeedbackType = PressFeedbackType.Sink,
+        showIndication = true,
+        holdDownState = holding,
+        onClick = {
+            // 触感是产品层反馈（官方 LocalHapticFeedback + ContextClick），
+            // 按压叠层 / 下沉 / 保持按下仍全部由上面的官方 Card 参数完成。
+            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+            onClick()
+        },
+        onLongPress = { onLongClick(anchor) },
     ) {
-        Box(
-            modifier = Modifier
-                .size(PageMetrics.GridAppIcon)
-                .squircleClip(HomeGridMetrics.CellCorner)
-                .indication(interactionSource, LocalIndication.current),
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            AppIconView(
-                packageName = entry.packageName,
-                size = PageMetrics.GridAppIcon,
-                frozen = entry.frozen,
-                // 过渡动画里复制的是图标本身（不含左上角的勾选角标与按压叠层）。
-                modifier = Modifier.glassPopupAnchorContent(anchor),
-            )
-            if (selectionMode && selected) {
-                Checkbox(
-                    state = ToggleableState.On,
-                    onClick = null,
-                    modifier = Modifier.align(Alignment.TopEnd),
+            Box(modifier = Modifier.size(PageMetrics.GridAppIcon)) {
+                AppIconView(
+                    packageName = entry.packageName,
+                    size = PageMetrics.GridAppIcon,
+                    frozen = entry.frozen,
+                    // 过渡动画里复制的是图标本身（不含勾选角标与按压叠层）。
+                    modifier = Modifier.glassPopupAnchorContent(anchor),
                 )
+                if (selectionMode && selected) {
+                    // 最新基线新增的 Boolean 重载；null = 非交互，只显示选中状态。
+                    Checkbox(
+                        checked = true,
+                        onCheckedChange = null,
+                        modifier = Modifier.align(Alignment.TopEnd),
+                    )
+                }
             }
+            Spacer(Modifier.height(HomeGridMetrics.IconLabelGap))
+            Text(
+                text = entry.label,
+                // 官方 `footnote1` 是唯一字阶来源；「主页图标字号」设置只覆盖字号，
+                // 字重 / 行高 / 字体仍跟随官方 TextStyle。
+                style = appLabelTextStyle(labelSize),
+                color = if (entry.frozen) MiuixTheme.colorScheme.onSurfaceVariantSummary
+                else MiuixTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                // 隐藏名称时**不删节点、不删间距**：标签仍量出同样的行高，网格行距（16dp）与
+                // 图文间距（6dp）继续是 MIUIX token，开/关不会让图标位移或改变行距；
+                // 只是画成透明，语义换成整格的 contentDescription。
+                modifier = if (showLabels) {
+                    Modifier
+                } else {
+                    Modifier.alpha(0f).clearAndSetSemantics {}
+                },
+            )
         }
-        Spacer(Modifier.height(HomeGridMetrics.IconLabelGap))
-        Text(
-            text = entry.label,
-            // 与列表行同一个排版权威（`appLabelTextStyle`：footnote1 字号 + Medium 字重），
-            // 字号仍由「主页图标字号」设置覆盖，但不再与列表标题出现字重/截断方式的分叉。
-            style = appLabelTextStyle(labelSize),
-            color = if (entry.frozen) MiuixTheme.colorScheme.onSurfaceVariantSummary
-            else MiuixTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            // 隐藏名称时**不删节点、不删间距**：标签仍量出同样的行高，网格行距（16dp）与
-            // 图文间距（6dp）继续是 MIUIX token，开/关不会让图标位移或改变行距；
-            // 只是画成透明，语义换成整格的 contentDescription。
-            modifier = if (showLabels) {
-                Modifier
-            } else {
-                Modifier.alpha(0f).clearAndSetSemantics {}
-            },
-        )
     }
 }
 

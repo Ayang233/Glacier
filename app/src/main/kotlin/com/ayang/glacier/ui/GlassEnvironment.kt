@@ -93,13 +93,13 @@ fun isExtraWideLayout(): Boolean {
 }
 
 /**
- * 页面正文录制层：先垫页面真实底色，再录内容。
+ * 页面正文录制层：用官方 `rememberLayerBackdrop(backgroundColor = ...)` 在录制内容前
+ * 垫上页面真实底色。
  *
- * 顺序不可交换——裸录制只录内容，空白处透明，模糊透明等于透明，
- * 玻璃上就会出现"脏斑"。
+ * 底色不可省略——裸录制只录内容，空白处透明，模糊透明等于透明，
+ * 玻璃上就会出现"脏斑"。最新基线已把旧的 `{ drawRect(...); drawContent() }` lambda
+ * 合并为 `backgroundColor` 参数，调用方不再自己写绘制顺序。
  */
 @Composable
-fun rememberSurfaceBackdrop(color: Color): LayerBackdrop = rememberLayerBackdrop {
-    drawRect(color)
-    drawContent()
-}
+fun rememberSurfaceBackdrop(color: Color): LayerBackdrop =
+    rememberLayerBackdrop(backgroundColor = color)

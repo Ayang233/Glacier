@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
@@ -60,7 +59,9 @@ import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
+import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.squircle.rememberSquircleShape
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -153,10 +154,7 @@ fun AboutScreen(
     val glassActive = LocalGlassActive.current
     val surface = MiuixTheme.colorScheme.surface
     val isDark = surface.luminance() < 0.5f
-    val aboutBackdrop = rememberLayerBackdrop {
-        drawRect(surface)
-        drawContent()
-    }.takeIf { glassActive }
+    val aboutBackdrop = rememberLayerBackdrop(backgroundColor = surface).takeIf { glassActive }
     val logoBlend = remember(isDark) { aboutLogoBlend(isDark) }
 
     PageFrame(
@@ -364,6 +362,9 @@ private fun AboutBrandHeader(
     logoBlend: List<top.yukonga.miuix.kmp.blur.BlendColorEntry>,
     modifier: Modifier = Modifier,
 ) {
+    // 官方 AboutPage 最新写法：模糊裁切形状也走 `rememberSquircleShape(GlassShape(...))`，
+    // 与页面内其他控件共享 `LocalSquircleEnabled` 全局开关，不再自己 new 一个 RoundedCornerShape。
+    val logoBlurShape = rememberSquircleShape(remember { GlassShape(CardDefaults.CornerRadius) })
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -404,7 +405,7 @@ private fun AboutBrandHeader(
                     if (backdrop != null) {
                         Modifier.textureBlur(
                             backdrop = backdrop,
-                            shape = BrandLogoBlurShape,
+                            shape = logoBlurShape,
                             blurRadius = BrandLogoBlurRadius,
                             noiseCoefficient = BlurDefaults.NoiseCoefficient,
                             colors = BlurDefaults.blurColors(blendColors = logoBlend),
@@ -505,8 +506,6 @@ private val BrandNameTopPadding = 12.dp
 private val BrandNameBottomPadding = 5.dp
 private val BrandNameFontSize = 35.sp
 
-// ---- 纹理模糊（官方 AboutPage.kt:276-286 品牌名）----
-/** 官方品牌名的模糊裁切圆角：取官方 `CardDefaults.CornerRadius`（16dp）。 */
-private val BrandLogoBlurShape = RoundedCornerShape(CardDefaults.CornerRadius)
+// ---- 纹理模糊（官方 AboutPage 品牌名）----
 /** 官方品牌名前景模糊半径 100f。 */
 private const val BrandLogoBlurRadius = 100f

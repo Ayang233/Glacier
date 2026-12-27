@@ -356,10 +356,7 @@ class ApiActivity : ComponentActivity() {
         // 读的是 Compose 状态（GlacierPreferences.glassEnabled），开关切换会正常重组。
         val glassActive = app.preferences.glassEnabled && isRuntimeShaderSupported()
         val surface = MiuixTheme.colorScheme.surface
-        val backdrop = rememberLayerBackdrop {
-            drawRect(surface)
-            drawContent()
-        }
+        val backdrop = rememberLayerBackdrop(backgroundColor = surface)
 
         CompositionLocalProvider(
             LocalGlassActive provides glassActive,

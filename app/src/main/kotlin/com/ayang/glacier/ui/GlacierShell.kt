@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
@@ -52,6 +53,7 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassNavigationBar
+import top.yukonga.miuix.kmp.glass.GlassNavigationBarDefaults
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.glass.GlassNavigationRail
 import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
@@ -77,7 +79,7 @@ import top.yukonga.miuix.kmp.utils.springAnimateToPage
  * ```
  * Scaffold(Transparent, insets = 0)              ← 弹层宿主（最外层）
  * ├ bottomBar（窄屏、仅一级页）= 官方 GlassNavigationBar
- * │  24dp 横向内边距 + 20dp 顶部间距 + 底部安全区（官方 example 原样数值）
+ * │  24dp 横向页边距 + 胶囊最大宽度 maxWidth(items) + 官方组件内建底部安全区/圆角间距
  * │  实测高度 → LocalShellBottomBarHeight；二级页整层淡出（官方底栏本就属于一级目的地）
  * └ Box(fillMaxSize)
  *    ├ Box(fillMaxSize).layerBackdrop(root)      ★录制层 R（满屏，录在分页容器外）
@@ -186,10 +188,7 @@ fun GlacierShell() {
     }
 
     val surface = MiuixTheme.colorScheme.surface
-    val rootBackdrop = rememberLayerBackdrop {
-        drawRect(surface)
-        drawContent()
-    }
+    val rootBackdrop = rememberLayerBackdrop(backgroundColor = surface)
 
     // 二级页转场特效（官方 AppContent.kt:256-305）：
     // - 系统屏幕圆角裁剪：窄屏跟随设备 RoundedCorner；宽屏是"分栏里的 pane"，按官方多窗格规则
@@ -350,24 +349,33 @@ fun GlacierShell() {
                                                 .onSizeChanged {
                                                     barHeight = with(density) { it.height.toDp() }
                                                 },
+                                            contentAlignment = Alignment.BottomCenter,
                                         ) {
-                                            // 数值与让位全部照官方 `GlassPage.kt:292-337`：
-                                            // 横向 `appPageHorizontalInsets()` + 24dp 页边距，
-                                            // 底部留白交给组件自己的 `defaultWindowInsetsPadding`
-                                            // （内部按 `max(navigationBars, captionBar)` 推 20dp / 12+n / n，
-                                            // 并自带 displayCutout ∪ navigationBars 的横向让位）。
-                                            // 宿主不再手算 `max(24dp, safeBottom + 8dp)`——那是对组件内建
-                                            // inset 规则的重复实现，且漏掉了 captionBar 与横向刘海。
-                                            GlassNavigationBar(
-                                                items = navItems,
-                                                selectedIndex = tab,
-                                                onSelect = onSelectTab,
-                                                backdrop = pageBackdrop.takeIf { glassActive },
+                                            // 数值、宽度上限与让位全部照最新官方 `GlassPage.kt`：
+                                            // - 外层 `Box` 负责横向 `appPageHorizontalInsets()` + 24dp 页边距，
+                                            //   并让胶囊在可用宽度内居中；
+                                            // - 胶囊最大宽度交回官方 `GlassNavigationBarDefaults.maxWidth(items)`，
+                                            //   大屏/横屏不再把导航胶囊无限拉宽；
+                                            // - 底部留白交给组件自己的 `defaultWindowInsetsPadding`
+                                            //   （最新基线已按屏幕圆角半径推导最小底部间距）。
+                                            Box(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .then(Modifier.appPageHorizontalInsets())
                                                     .padding(horizontal = 24.dp),
-                                            )
+                                                contentAlignment = Alignment.BottomCenter,
+                                            ) {
+                                                GlassNavigationBar(
+                                                    items = navItems,
+                                                    selectedIndex = tab,
+                                                    onSelect = onSelectTab,
+                                                    backdrop = pageBackdrop.takeIf { glassActive },
+                                                    modifier = Modifier.widthIn(
+                                                        max = GlassNavigationBarDefaults.maxWidth(navItems.size),
+                                                    ),
+                                                    capsuleMaxWidth = GlassNavigationBarDefaults.maxWidth(navItems.size),
+                                                )
+                                            }
                                         }
                                     }
                                 }
