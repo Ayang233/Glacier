@@ -145,12 +145,12 @@ private object HomeGridMetrics {
     val VerticalSpacing = 16.dp
 
     /**
-     * 网格单元按按/长按叠层的裁剪半径。
+     * 网格单元 / 长按锚点的圆角。
      *
      * 直接取官方图标网格单元的整格圆角 12dp（`example/IconPage.kt` 的
      * `IconCellCornerRadius`，由 `rememberSurfaceShape` 解析成官方 squircle），
      * 不再用 `GridAppIcon(56dp) * AppIconCornerRatio(0.22) = 12.32dp` 这个自推数值。
-     * 单元现在交给官方 `Card` 的 `squircleSurface` 裁切，该值同时作为 Card 圆角与锚点圆角。
+     * 单元交给官方 `Card` 的 `squircleSurface` 裁切，该值同时作为 Card 圆角与锚点圆角。
      */
     val CellCorner = 12.dp
 
@@ -741,13 +741,19 @@ fun HomeScreen() {
  * 长按 = 打开锚点菜单（作用域见调用点：已选中 → 批量，未选中 → 单应用）。
  *
  * **交互全部交回官方 [Card]**：`onClick` / `onLongPress` 由 Card 内建的
- * `combinedClickable` 承接，`showIndication = true` 画官方 `MiuixIndication`，
- * `pressFeedbackType = PressFeedbackType.Sink` 画官方整格下沉，
+ * `combinedClickable` 承接，`pressFeedbackType = PressFeedbackType.Sink` 画官方整格下沉，
  * `holdDownState = holding` 由 Card 内部的 `HoldDownObserver` 维持启动中的按下态。
  * 这里不再自己创建 interactionSource、不再手写 `pressable` / `indication`，
  * 也不再重写库内部的 HoldDown emit/release 逻辑。
  *
- * **形状**：Card 的 `squircleSurface` 用 `cornerRadius = 12dp` 同时裁切按压层和按压反馈；
+ * **按压态只有下沉，不画叠层（`showIndication = false`）**：官方 `MiuixIndication`
+ * 画在 Card 自身的整个矩形上，而这一格是「列宽 × 图标 + 标签行高」的整格（约 88×82dp），
+ * 比 56dp 图标大一圈，名称隐藏时标签行仍占位、图标会贴在叠层上沿，灰块读起来是偏心卡片。
+ * 官方 example 的图标格叠层紧贴内容（`IconPage.kt`，28dp 图标 + 4/10dp 内边距）、
+ * `GlassIconButton` 的叠层裁成控件自身轮廓，都是「叠层 = 控件剪影」；整格叠层没有官方先例，
+ * 所以这里只留官方 Sink + 触感。
+ *
+ * **形状**：Card 的 `squircleSurface` 与锚点共用 `cornerRadius = 12dp`，
  * 与最新官方 `IconPage` 的 `rememberSurfaceShape(IconCellCornerRadius)` 同一个官方平滑圆角。
  *
  * **锚点**：整个单元用 `glassPopupAnchor` 登记为锚点（官方要求挂在控件最外层，
@@ -787,11 +793,13 @@ private fun HomeAppItem(
         insideMargin = PaddingValues(0.dp),
         colors = CardDefaults.defaultColors(color = Color.Transparent),
         pressFeedbackType = PressFeedbackType.Sink,
-        showIndication = true,
+        // 官方 MiuixIndication 会盖住整格（88×82dp），比 56dp 图标大一圈且不同心；
+        // 按压态只留官方 Sink（+ 启动中的 holdDownState），详见上方 KDoc。
+        showIndication = false,
         holdDownState = holding,
         onClick = {
             // 触感是产品层反馈（官方 LocalHapticFeedback + ContextClick），
-            // 按压叠层 / 下沉 / 保持按下仍全部由上面的官方 Card 参数完成。
+            // 下沉 / 启动中保持按下仍全部由上面的官方 Card 参数完成。
             haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
             onClick()
         },
@@ -806,7 +814,7 @@ private fun HomeAppItem(
                     packageName = entry.packageName,
                     size = PageMetrics.GridAppIcon,
                     frozen = entry.frozen,
-                    // 过渡动画里复制的是图标本身（不含勾选角标与按压叠层）。
+                    // 过渡动画里复制的是图标本身（不含勾选角标）。
                     modifier = Modifier.glassPopupAnchorContent(anchor),
                 )
                 if (selectionMode && selected) {
