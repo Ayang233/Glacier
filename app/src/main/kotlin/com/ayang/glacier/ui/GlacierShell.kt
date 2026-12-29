@@ -230,7 +230,7 @@ fun GlacierShell() {
     // 既不会被侧栏盖住，也不进入自己的采样源（官方 example 的 TopLayer 同款结构）。
     val topLayer = remember { TopLayerState() }
     val navItems = listOf(
-        GlassNavigationItem(MiuixSymbols.Home, stringResource(R.string.nav_home)),
+        GlassNavigationItem(MiuixSymbols.HomeFill, stringResource(R.string.nav_home)),
         GlassNavigationItem(MiuixSymbols.GridView, stringResource(R.string.nav_apps)),
         GlassNavigationItem(MiuixSymbols.Settings, stringResource(R.string.nav_settings)),
     )
