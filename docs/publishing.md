@@ -376,3 +376,27 @@ tag 由 `target_commitish = main` 自动创建，指向远端 main 的最新提�
   不再出现灰块，长按菜单与点按启动正常；
 - 未做项：本轮没有在模拟器做覆盖升级实测（`adb` 调用被宿主权限拦截），release APK 只核对了
   `apksigner verify` 证书、`output-metadata.json` 的 `versionCode 19 / versionName 1.10.1` 与 SHA-256。
+
+1.11.0 发布细节：
+- 本地提交 `ebdf886`（22 files：MIUIX 基线 `2cbbe810` 文档与符号迁移、R30 七维度审计、
+  `docs/verification/r30/` 15 张验证截图、代码改动 2 个文件、1.11.0 release notes、
+  版本号 19/1.10.1 → 20/1.11.0、SHA256SUMS）；`git push origin main` 直连被拦
+  （`Recv failure: Connection was reset`），改用 `tools/push_api.py` 增量推送
+  （22 paths / 3644.2 KiB），脚本回显 "sha 与本地一致"，远端 main =
+  `ebdf886e583bd1566a79833aee5a961776e044cb`，与本地 HEAD 一致（API 回读确认）；
+- Release 由 `tools/release_api.py v1.11.0 ebdf886e583b… docs/release-notes/1.11.0.md <apk> SHA256SUMS.txt`
+  创建：tag `v1.11.0` → `ebdf886e583b…`，draft=false、prerelease=false；
+  https://github.com/Ayang233/Glacier/releases/tag/v1.11.0
+- 附件：`Glacier-release.apk` 4,228,956 B（sha256 `a2887882…d1b5`，API asset digest 一致，
+  以 `Accept: application/octet-stream` 下载复核一致）、`SHA256SUMS.txt` 86 B
+  （sha256 `fbea4a00…8d68`，下载复核一致，内容为 APK 的 sha256）；
+- 签名证书未变（`CN=Glacier, OU=Release, O=Ayang, C=CN`，证书 sha256 `46b3f848…82cf4`）；
+- 覆盖升级实测：模拟器从已装 1.10.0（versionCode 18）`adb install -r` 到 1.11.0（versionCode 20），
+  同签名覆盖成功、启动无 crash，`dumpsys package` 显示 `versionName=1.11.0`，
+  主页正常渲染（`docs/verification/r30/16-release-1.11.0-home.png`）；
+- 本轮重点（R30）：基线升到 main 最新 `2cbbe810`（`v0.9.5-rc07` + 4，24 个提交），迁移 5 个
+  重命名符号（`HomeScreen`→`HomeFill`、`Sort1`→`Sort`、`Close1`→`Close`、`Security1`→`SecurityBolt`、
+  `Remove1`→`Export`），按官方图标规范拆出 `HomeFill`（导航目的地）/`Home`（菜单动作），
+  「从主页移除」改用 `RemoveCircle`；七维度复查未发现新的自造轮子；基于新基线编译并安装官方
+  example APK 到模拟器对照；`assembleDebug` / `testDebugUnitTest`（13/13）/ `lintDebug`
+  （0 errors）/ `tools/miuix-baseline.sh verify` 通过。
