@@ -400,3 +400,26 @@ tag 由 `target_commitish = main` 自动创建，指向远端 main 的最新提�
   「从主页移除」改用 `RemoveCircle`；七维度复查未发现新的自造轮子；基于新基线编译并安装官方
   example APK 到模拟器对照；`assembleDebug` / `testDebugUnitTest`（13/13）/ `lintDebug`
   （0 errors）/ `tools/miuix-baseline.sh verify` 通过。
+
+1.12.0 发布细节：
+- 本地提交 `8841ab1`（26 files：MIUIX 基线 `14a5fe7c` / `v0.9.5-rc08` 文档、R31 七维度审计、
+  `docs/verification/r31/` 16 张验证截图（含官方 example APK 对照与 1.12.0 覆盖安装）、代码改动 4 个文件、
+  1.12.0 release notes、版本号 20/1.11.0 → 21/1.12.0、SHA256SUMS）；`git push origin main` 直连成功
+  （`4d385c7..8841ab1`），`git ls-remote` 回读远端 main =
+  `8841ab1c7bee285503a971ddca0ed44a677d85ae`，与本地 HEAD 一致；
+- Release 由 `tools/release_api.py v1.12.0 8841ab1c7bee… docs/release-notes/1.12.0.md <apk> SHA256SUMS.txt`
+  创建：tag `v1.12.0` → `8841ab1c7bee…`，draft=false、prerelease=false；
+  https://github.com/Ayang233/Glacier/releases/tag/v1.12.0
+- 附件：`Glacier-release.apk` 4,212,576 B（sha256 `042beb55…41ea9`，API asset digest 一致，
+  以 `Accept: application/octet-stream` 下载复核一致）、`SHA256SUMS.txt` 86 B
+  （sha256 `5c4434f0…1607d`，下载复核一致，内容为 APK 的 sha256）；
+- 签名证书未变（`CN=Glacier, OU=Release, O=Ayang, C=CN`，证书 sha256 `46b3f848…82cf4`）；
+- 覆盖升级实测：模拟器从已装 1.11.0（versionCode 20）`adb install -r` 到 1.12.0（versionCode 21），
+  同签名覆盖成功、启动无 crash，`dumpsys package` 显示 `versionName=1.12.0`，
+  主页正常渲染（`docs/verification/r31/16-release-1.12.0-home.png`）；
+- 本轮重点（R31）：基线升到官方最新 release `v0.9.5-rc08`（`14a5fe7c`，与 main 最新重合，共 12 个提交，
+  无破坏性 API 变化）；七维度复查确认 3 处偏差并替换——底栏/侧栏「设置」目的地改用官方填充符号
+  `SettingsFill`，`GlassScrollableTabRow` 补 `overScrollHorizontal()` + 组件外 `LocalOverscrollFactory provides null`，
+  `searchTop` 对齐官方 `(safeTop: Dp) -> Dp` 契约并用 `GlassNavigationRailDefaults.MinTopInset` 计算折叠胶囊让位；
+  基于新基线编译并安装官方 example APK（`Miuix-v1.1.0(1642)-debug.apk`）对照底栏 `SettingsFill`；
+  `assembleDebug` / `testDebugUnitTest`（13/13）/ `lintDebug`（0 errors）/ `tools/miuix-baseline.sh verify` 通过。
