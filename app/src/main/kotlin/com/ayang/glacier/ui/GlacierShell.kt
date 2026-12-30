@@ -155,11 +155,16 @@ fun GlacierShell() {
             0.dp
         }
     }
-    // 折叠胶囊在顶部居中，搜索浮层要下移让开它（官方 rememberAppPageInsets 的 searchTop）。
-    val searchTop: () -> Dp = {
+    // 折叠胶囊在顶部居中，搜索浮层要下移让开它（官方 AppContent.kt:268-276 同一公式）：
+    // 先补侧栏自己的 `MinTopInset` 顶部让位（顶部安全区不足时侧栏会被顶下去），
+    // 再加胶囊的 `CollapsedTop + CollapsedHeight + 4dp`，按侧栏 morph 进度收敛到 0。
+    val searchTop: (Dp) -> Dp = { safeTop ->
         if (wide) {
-            (GlassNavigationRailDefaults.CollapsedTop + GlassNavigationRailDefaults.CollapsedHeight + 4.dp) *
-                (1f - railProgress())
+            val railInset = (GlassNavigationRailDefaults.MinTopInset - safeTop).coerceAtLeast(0.dp)
+            val capsuleBottom = railInset +
+                GlassNavigationRailDefaults.CollapsedTop +
+                GlassNavigationRailDefaults.CollapsedHeight
+            (capsuleBottom + 4.dp) * (1f - railProgress())
         } else {
             0.dp
         }
@@ -232,7 +237,8 @@ fun GlacierShell() {
     val navItems = listOf(
         GlassNavigationItem(MiuixSymbols.HomeFill, stringResource(R.string.nav_home)),
         GlassNavigationItem(MiuixSymbols.GridView, stringResource(R.string.nav_apps)),
-        GlassNavigationItem(MiuixSymbols.Settings, stringResource(R.string.nav_settings)),
+        // 官方图标规范：底栏 / 侧栏的导航目的地用填充字形（官方 AppContent 用 SettingsFill）。
+        GlassNavigationItem(MiuixSymbols.SettingsFill, stringResource(R.string.nav_settings)),
     )
 
     val onSelectTab: (Int) -> Unit = { index ->

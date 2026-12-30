@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -32,6 +33,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
@@ -131,6 +133,7 @@ import com.ayang.glacier.ui.icons.SnowflakeFilledIcon
 import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import top.yukonga.miuix.kmp.utils.overScrollHorizontal
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 /**
@@ -903,14 +906,24 @@ private fun TagRow(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            segmentedBackdrop != null -> GlassScrollableTabRow(
-                tabs = names,
-                selectedIndex = index,
-                onSelect = { onSelect(tags[it].id) },
-                backdrop = segmentedBackdrop,
-                surfaceAlpha = surfaceAlpha,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            // 官方 `GlassScrollableTabRow` 自带 `horizontalScroll`：按 miuix-skills
+            // （layout.md#overscroll、GlassNavigation 示例）给它挂 `overScrollHorizontal()`，
+            // 并只在这个组件外提供 `LocalOverscrollFactory provides null`，避免与 Compose
+            // 默认横向回弹叠两层。
+            segmentedBackdrop != null -> CompositionLocalProvider(
+                LocalOverscrollFactory provides null,
+            ) {
+                GlassScrollableTabRow(
+                    tabs = names,
+                    selectedIndex = index,
+                    onSelect = { onSelect(tags[it].id) },
+                    backdrop = segmentedBackdrop,
+                    surfaceAlpha = surfaceAlpha,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .overScrollHorizontal(),
+                )
+            }
 
             else -> TabRow(
                 tabs = names,

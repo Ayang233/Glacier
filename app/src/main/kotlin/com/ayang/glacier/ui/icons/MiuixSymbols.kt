@@ -23,7 +23,7 @@ import top.yukonga.miuix.kmp.icon.symbol.QuietMode
 import top.yukonga.miuix.kmp.icon.symbol.RemoveCircle
 import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.icon.symbol.SecurityBolt
-import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.SettingsFill
 import top.yukonga.miuix.kmp.icon.symbol.Sort
 import top.yukonga.miuix.kmp.icon.symbol.Tags
 import top.yukonga.miuix.kmp.icon.symbol.Timer
@@ -62,7 +62,8 @@ object MiuixSymbols {
     /** 菜单里的「添加到主屏幕」动作（官方图标规范：动作/菜单行用描边字形）。 */
     val Home: ImageVector by lazy { MiuixIcons.Symbol.Home.toImageVector() }
     val GridView: ImageVector by lazy { MiuixIcons.Symbol.GridView.toImageVector() }
-    val Settings: ImageVector by lazy { MiuixIcons.Symbol.Settings.toImageVector() }
+    /** 底部导航/侧栏的「设置」目的地（官方图标规范：目的地用填充字形，`SettingsFill`）。 */
+    val SettingsFill: ImageVector by lazy { MiuixIcons.Symbol.SettingsFill.toImageVector() }
     val MultiSelect: ImageVector by lazy { MiuixIcons.Symbol.MultiSelect.toImageVector() }
     val Sort: ImageVector by lazy { MiuixIcons.Symbol.Sort.toImageVector() }
     val Filter: ImageVector by lazy { MiuixIcons.Symbol.Filter.toImageVector() }

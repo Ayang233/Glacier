@@ -77,19 +77,22 @@ val LocalAppPageInsets = staticCompositionLocalOf {
  * @param startAlreadyReserved 宿主是否已经把 start 侧让给了**非悬浮**的导航列。
  *   Glacier 只有玻璃悬浮侧栏，恒为 `false`（让位走 [AppPageInsets.contentInsets]）。
  * @param overlayStart 悬浮侧栏当前占用的宽度（随 morph 变化）。
- * @param searchTop 折叠胶囊给搜索浮层让出的顶部高度。
+ * @param searchTop 折叠胶囊给搜索浮层让出的顶部高度；入参是当前 pane 的顶部安全区
+ *   （官方 `rememberAppPageInsets` 的 `(safeTop: Dp) -> Dp` 契约，用来算侧栏的
+ *   `MinTopInset` 让位）。
  */
 @Composable
 fun rememberAppPageInsets(
     hostPadding: PaddingValues,
     startAlreadyReserved: Boolean,
     overlayStart: () -> Dp,
-    searchTop: () -> Dp,
+    searchTop: (safeTop: Dp) -> Dp,
 ): AppPageInsets {
     val systemInsets = WindowInsets.systemBars
         .union(WindowInsets.captionBar)
         .union(WindowInsets.displayCutout)
-    return remember(systemInsets, hostPadding, startAlreadyReserved, overlayStart, searchTop) {
+    val density = LocalDensity.current
+    return remember(systemInsets, hostPadding, startAlreadyReserved, overlayStart, searchTop, density) {
         val hostInsets = object : WindowInsets {
             override fun getLeft(density: Density, layoutDirection: LayoutDirection): Int = with(density) {
                 hostPadding.calculateLeftPadding(layoutDirection).roundToPx()
@@ -109,7 +112,8 @@ fun rememberAppPageInsets(
         } else {
             windowInsets
         }
-        AppPageInsets(windowInsets, safeInsets, overlayStart, searchTop)
+        val safeTop = with(density) { safeInsets.getTop(this).toDp() }
+        AppPageInsets(windowInsets, safeInsets, overlayStart) { searchTop(safeTop) }
     }
 }
 
